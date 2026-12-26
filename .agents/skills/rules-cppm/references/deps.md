@@ -54,37 +54,21 @@ after each step and compare the imports in `[plan]` with program behavior.
 
 ## Consume a module library from another repository
 
-Prefer the library's public targets shipped with its sources. Map the library to a local or Git cell in the consuming project.
-For a Git cell, merge these settings into
-the consumer's root `.buckconfig`, preserving existing cells and the bundled Prelude.
-Replace the example URL and revision with the repository and full Git commit ID.
+In a Buckmod workspace, add the library to `deps` in `MODULE.bzl` and
+regenerate the lock. For a library imported as `calc`, use
+`deps = ["calc//math:math"]` in the consumer and `import math;` in C++.
+Build the actual consumer to verify visibility. A CLI query can address
+a cell that the consumer's BUCK file cannot see.
 
-```ini
-[cells]
-calc = vendor/calc
+For local edits, put a checkout under the workspace and set
+`local_paths = {"calc": "vendor/calc"}` in the root declaration. The
+registry still defines the library's dependency edges. Test its development
+targets in its own checkout. In a workspace with manually configured cells,
+follow the existing local or Git cell convention.
 
-[external_cells]
-calc = git
-
-[external_cell_calc]
-git_origin = https://example.org/team/calc.git
-commit_hash = <full-commit-id>
-```
-
-Refer to the library's `//math:math` as `deps = ["calc//math:math"]` and keep
-`import math;` in C++. Run `./buck2 targets calc//math:` and build the
-actual consumer. A Tine starter library exposes only the module there.
-Run `./buck2 test //math:math` in the library's own checkout.
-To build an external cell directly, add
-`target:calc//...->prelude//platforms:default` to the
-`[parser] target_platform_detector_spec` list or pass the project platform with
-`--target-platforms`. For local edits, keep only the `[cells]` path mapping for that cell
-and put a worktree there.
-
-- The root project selects versions for all transitive dependencies. If A and B both
-  import fmt, point both sets of `deps` at `fmt//:fmt`. If they use different cell names,
-  add `formatting = fmt` under the root project's `[cell_aliases]` and keep the package
-  path and target name identical.
+- If two libraries import fmt, select one provider for the graph. Each
+  library must declare its own direct edge. Use the caller's `rename`
+  mapping for a different local spelling of the same dependency.
 - For `duplicate provider of fmt`, trace the actual labels on both paths. Independent
   cells at the same commit still produce two targets. Inspect configured dependencies with
   `./buck2 cquery 'filter("^fmt//", deps(//app:app))' -m release` and compare
@@ -98,8 +82,7 @@ and put a worktree there.
   `filegroup(copy = True)`. Use `archive_contents = "normal"` and `-m release -m no_lto`
   for a standalone static archive. Check SONAME and RUNPATH for each shared object.
   Resolve nested symlinks and verify linking and execution outside the workspace. Prefer
-  distributing interface sources for named modules across projects. See the
-  delivery example (Tine `docs/buck2/linking.md`).
+  distributing interface sources for named modules across projects.
 - Module objects enter archives through `extra_link_input`. Even `[static][stripped]` can
   retain debug information. Prefer stripping the final linked ELF file when necessary.
 - Static and shared links can reuse module BMIs in one configuration. Two shared libraries
@@ -216,7 +199,7 @@ restrict the choices with `preferred_linkage`. Inspect outputs through `[static]
 `[static-pic]`, and `[shared]`. Module libraries compile with PIC per configuration.
 Prelude selects object variants for ordinary libraries.
 
-Both compiler templates set `runtime_dependency_handling = "symlink"` on the Prelude C++
+Both compiler registrations set `runtime_dependency_handling = "symlink"` on the Prelude C++
 toolchain for `cxx_binary`, `cxx_module_binary`, and `cxx_test`. Override it per target or
 pass `None` at toolchain registration to inherit the base setting.
 

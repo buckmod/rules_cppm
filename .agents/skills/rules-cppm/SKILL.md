@@ -20,8 +20,9 @@ in `buckmod-registry/examples/cpp`. Check `MODULE.bzl` and the committed
 `.buckconfig.d/modules.lock`. The root registers `rules_cpp_toolchain`,
 declares `rules_cppm` and may opt into `cpp_devtools` for BXL commands.
 Build a locked checkout directly with the project launcher. Regenerate
-the lock after changing the manifest or registry pins. Keep existing Tine
-projects on their embedded rules unless asked to migrate.
+the lock after changing the manifest or registry pins. Run
+`./buck2 bxl buckmod//mod.bxl:check` with the same configuration to
+verify the committed file and the effective cell mappings.
 
 Prefer Prelude's `cxx_library`, `cxx_binary`, and `prebuilt_cxx_library` for ordinary C++.
 Use `cxx_module` for a library. Keep each module's partitions with its primary.
@@ -43,14 +44,9 @@ headers, expose a [feature macro](references/deps.md#optional-public-headers) an
 incremental builds when adding files. Inspect imports in `[plan]` and check compiler flags
 in `[compilation-database]` and actual action commands.
 
-For shared caching with local execution, use `./buck2 build @buck/cache //app:app`
-with a trusted REAPI endpoint and the Tine starter. For remote builds, check the project's root `remote` flag file and
-[execution platform](references/workspace.md#remote-execution). With the Tine
-starter and a trusted REAPI service, run `./buck2 build @buck/remote //app:app -m release`
-or `./buck2 test @buck/remote //math:math`. The flag file prefers remote build actions
-and allows local-only tools. Preserve it for build and test reproductions.
-For queries, pass the platform setting directly. Test processes default to local.
-Inspect `./buck2 log what-ran` immediately after the build.
+For shared caching or remote execution, inspect the workspace's
+[execution platform](references/workspace.md#remote-execution). Keep its settings
+when reproducing a build. Inspect `./buck2 log what-ran` immediately afterward.
 
 ## Find the right targets
 
@@ -80,37 +76,20 @@ For quick Clang feedback, use `./buck2 build '//app:app[check]'` or
 `./buck2 build '//app:app[check][main.cc]'` with rules_cppm v0.7.0 or newer. The check uses the configured flags and imported BMIs. Run a full
 build to verify linking. To check dependency sources too, use
 `./buck2 bxl cpp_devtools//syntax.bxl:check -- --target root//app:app --deps true`.
-Check which test targets the project declares before running the test examples.
 
 ```sh
-./buck2 build //app:app -m release
+./buck2 build //app:app -m debug -m asan
 ./buck2 run //app:app -m release
-./buck2 test //math:math -m debug
-./buck2 test //math:math -m debug -m asan
-./buck2 test //math:math -m release
+./buck2 targets //math:
 ```
 
-Pass program arguments after `--`, as in `./buck2 run //app:app -m release -- --help`.
-The frozen Tine starter provides `./buck2 test //math:integration` for the
-GoogleTest public API test in every mode. Load `project_module` from `//buck:testing.bzl` in a
-Tine starter project and put the importer in `integration_srcs`. The
-macro registers tests only in the root cell. It adds `//math:unit` in
-Debug for private helpers. Keep
-`MTEST_CASE` behind `ENABLE_TEST` in implementation partitions.
-The application and both tests reuse the same Debug module objects.
-List cases with `./buck2 run //math:unit -- --list-ids`. Use `--id file:line`
-to select a registration. To diagnose crashes or hangs, pass
-`--isolate --timeout 5s` to the unit runner after `--`. A unit run with
-zero matching cases fails. Check Buck2's test count because a target
-filter can produce `NO TESTS RAN`. See
-[workspace setup](references/workspace.md#declare-targets-and-sources).
-
-Both presets support tests. Release uses ThinLTO
-with Clang and `-flto` with GCC. `-m opt` changes only the compilation mode. Each modifier
-overrides only the constraints it sets. Compare variants with
-`./buck2 build //app:app '//app:app?no_rtti'`. See
-[workspace configuration](references/workspace.md) for aliases, runtimes, and
-configuration inheritance.
+Pass program arguments after `--`. Run `./buck2 test` with the project's
+[test labels](references/workspace.md#project-tests) and check the executed
+test count. The registry example supplies an application and library.
+Each modifier overrides only the constraints it sets. Compare variants
+with `./buck2 build //app:app '//app:app?no_rtti'`. See
+[workspace configuration](references/workspace.md) for aliases, runtimes,
+and configuration inheritance.
 
 Coverage and Split DWARF default to off. Run instrumented tests with
 `-m debug -m coverage`. With Clang, build the program and `[dwp]` using
@@ -135,8 +114,6 @@ read a single artifact path in a script.
 
 Use the [BXL results](references/tools.md#buckmod-developer-tools) for
 editor files and diagnostics. These commands return paths to Buck2 outputs.
-When working on an existing Tine checkout, use its CLI for source edits
-and declaration checks.
 
 ## Make project changes
 

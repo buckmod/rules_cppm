@@ -15,10 +15,11 @@ and the linker selected an implementation built with different macros.
 
 Would a project still need this feature if it used no named modules?
 If so, start with Prelude or the project's own configuration. For example,
-the Tine template (Tine `starter/common/math/BUCK`)
-uses its bundled mtest module for private cases in implementation
-partitions. A separate GoogleTest program imports the public API. The
-module planner sees ordinary configured compiler flags and dependencies.
+a library can use mtest in implementation partitions and a separate
+importer for public API tests. In Buckmod, development dependencies
+belong to the root. Guard their labels before declaring rules in a
+library that also builds as a dependency. The planner sees the resulting
+compiler flags and dependencies.
 
 Keep the decisions that depend on discovered imports in the rule cell.
 An implementation partition illustrates the boundary. The project selects
@@ -35,10 +36,11 @@ decides which compiler outputs to request.
 | Which units provide modules, which imports are allowed and which BMIs each compiler action needs | [Module rules](../rules/) using compiler scans and declared dependencies |
 | Whether a particular BMI is readable, and which declarations an import makes visible | The C++ compiler |
 | How to check a translation unit | Module rules bind scanned imports to the Clang action. Prelude collects the diagnostics under `[check]`. |
-| How to check coding style, run lint or explain rebuilds | External tine tools that query the configured targets and their plans |
+| How to check coding style, run lint or explain rebuilds | The optional `cpp_devtools` BXL queries and the project's Clang configuration |
 | How to expose externally built headers and libraries | Project-owned Prelude targets |
 
-The tine starter is one implementation of project policy. A workspace with its
+In the Buckmod example, `rules_cpp_toolchain` registers the compiler and
+module tools. A workspace with its
 own platforms can register module tools
 alongside its existing Clang toolchain. It should be able to update the rule
 cell while keeping its own configuration. A preset name, a preferred
@@ -159,13 +161,11 @@ conditional imports, may only be known after running the scanner.
    for a `.cppm` file. GCC also emits a compiled module interface (`.gcm`)
    for every partition. The `[plan]` report records `unused-partition` for
    the Clang case and `gcc-partition` for the GCC case.
-4. Prelude uses the resulting objects for native links. In the Tine starter,
-   the application and both tests reuse the same Debug module. The mtest
-   runner links the whole module archive and reads only that module's
-   registration section. It can isolate each case in a fresh process and
-   enforce a per-case timeout. Both modes use the same executable and one
-   Prelude test target. Editor commands carry their generated sources
-   and imported BMIs so a cold index can work before the final link.
+4. Prelude uses the resulting objects for native links. An application
+   and a test runner can reuse one configured library. A runner using
+   section-based registration can link the whole static archive to keep
+   otherwise unreferenced cases. Editor queries can request compiler
+   commands and their inputs before the final link.
 
 This division lets the module planner concentrate on information that
 arrives after analysis. Reconstructing a parallel link graph would give
@@ -216,8 +216,9 @@ affects that subtarget.
 
 The adapter also supplies single-DWARF objects through Prelude's external
 debug inputs and joins module coverage notes with `GcnoFilesInfo`. The
-project chooses compiler flags and tools. See the debug and coverage guide (Tine `docs/buck2/instrumentation.md`)
-for the toolchain contract.
+project chooses compiler flags and tools. See the
+[toolchain contract](reference.md#2-toolchain-registration) and
+[subtargets](reference.md#4-subtargets-and-plan-schema).
 
 When extending this boundary, preserve one producer for each derived
 artifact across link styles. For example, stripping the same PIC object
@@ -247,7 +248,7 @@ configuration and give each object a single owner.
 The project chooses a local LLVM installation or a directory
 artifact. Prelude supplies the C++
 compiler and linker. Module scans use the scanner from `ModuleTools`. The optional
-tine CLI locates clang-format and clang-tidy under the same installation
+`cpp_devtools` cell locates clang-format and clang-tidy under the same installation
 root. When Buck2 supplies LLVM, the directory artifact is an input to each
 action that uses it. Host headers and runtimes still affect compatibility.
 
@@ -256,17 +257,16 @@ action that uses it. Host headers and runtimes still affect compatibility.
 For a Buck2 version change, follow the [Prelude upgrade guide](upgrading-buck2.md).
 
 Start with a small graph that would give the wrong result if the proposed
-boundary were wrong. Run it with the
-tine template integration suite (Tine `docs/buck2/development.md`)
-and check both program behavior and the actions Buck2 executed.
+boundary were wrong. Run the [consumer checks](upgrading-buck2.md#check-the-consuming-workspace)
+and compare program behavior with the actions Buck2 executed.
 
-| Change | Evidence to collect | Regression example |
-| --- | --- | --- |
-| Flags or PIC selection | Add a shared sibling, compare the original compile command and check which units rebuilt. | `Project.test_pic_unrelated_shared_dep` |
-| Header propagation | Send one requirement through a diamond and count its occurrences at the consumer. | `Project.test_prelude_header_diamond` |
-| Module forwarding | Call an out-of-line function through a re-export with static and shared links. | `Project.test_reexported_module_link` |
-| Incremental compilation | Compare clean and incremental behavior after changing an indirect interface. | `Project.test_deep_invalidation` |
-| Editor support | Replay compiler commands on a cold mixed graph before linking. | `Project.test_prelude_compdb` |
+| Change | Evidence to collect |
+| --- | --- |
+| Flags or PIC selection | Add a shared sibling, compare the original compile command and check which units rebuilt. |
+| Header propagation | Send one requirement through a diamond and count its occurrences at the consumer. |
+| Module forwarding | Call an out-of-line function through a re-export with static and shared links. |
+| Incremental compilation | Compare clean and incremental behavior after changing an indirect interface. |
+| Editor support | Replay compiler commands on a cold mixed graph before linking. |
 
 Fewer actions are useful only when the resulting program remains correct.
 Keep non-cascading invalidation

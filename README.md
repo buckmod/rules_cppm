@@ -29,41 +29,21 @@ the manifest. In an existing checkout with those pins, run Buck2 directly.
 ./buck2 bxl cpp_devtools//ide.bxl:compdb -- --target root//app:app
 ```
 
-## Use the frozen Tine starter
-
-[Tine](https://github.com/zhscn/tine) creates a Buck2 workspace with a
-DotSlash launcher, compiler presets, checked-in rule cells and tests.
-From the rules checkout, run the following commands.
+The example uses a host Clang installation by default. For host GCC 16 set
+`compiler = gcc` in the `[rules_cppm]` section of `.buckconfig.local`.
+Keep the root `BUCK` and execution platform registration for the lock check.
 
 ```sh
-tine new ../demo           # Add --gcc for GCC 16
-cd ../demo
-./buck2 run //app:app
+./buck2 bxl buckmod//mod.bxl:check
+./buck2 build '//app:app[check]'
+./buck2 bxl cpp_devtools//syntax.bxl:check -- --target root//app:app --deps true
+./buck2 bxl cpp_devtools//check.bxl:all -- --target root//app:app --deps true
 ```
 
-Commit the generated files, including `buck/rules_cppm` and
-`buck/rules_cpp_toolchain`. Use the project launcher directly on a fresh
-checkout. To upgrade an existing project, replace the entire `buck/rules_cppm`
-directory with the [v0.8.0 rules](https://github.com/zhscn/rules_cppm/tree/v0.8.0/rules).
-The launcher and compiler configuration belong to the project.
-
-With v0.8.0, one library can provide several primary names through
-[`modules`](docs/reference.md#cxx_module). A consumer's scan selects the
-dependency indexes needed by its imports. The final link still includes
-the declared native dependencies. See the [network example](tests/network/BUCK).
-
-Use `./buck2 build @buck/cache //app:app` for local execution with a trusted REAPI cache or `@buck/remote` to prefer workers. Ordinary builds stay local.
-
-The generated workspace builds independently with its own `./buck2` launcher. For formatting, linting, and module checks, `tine` supplies its embedded BXL scripts at invocation time. Linting and the combined `tine check` command require a Clang configuration.
-
-In a trusted workspace, `tine fmt`, `tine lint` and `tine check` default to configured
-C++ targets under `//...`. Buck2 reuses cached checks. Bare `tine fmt` writes
-changes in place. Use `tine fmt --diff` to preview them. See the
-Tine tools guide in `docs/buck2/tools.md`
-for explicit labels, `--all` and `--fix`. For compiler diagnostics, use
-[`tine check --syntax` or the native Clang subtarget](docs/reference.md#clang-syntax-and-semantic-checks).
-
-See `docs/buck2/` in the Tine checkout for presets, sanitizers, dependencies, linking, instrumentation, and developer tools.
+The last three commands use Clang. Syntax checks report failed targets.
+The combined formatting and lint query returns report paths. Read each
+report's `data.status` and `data.message` before treating the check as clean.
+The project owns test targets, execution platforms and remote cache policy.
 
 ## Add to an existing Buck2 workspace
 
@@ -120,10 +100,10 @@ Keep ordinary C/C++ libraries, header targets, executables, and tests in Prelude
 
 ## Documentation
 
-- **[Upgrading Buck2 and its bundled Prelude](docs/upgrading-buck2.md)** — Compare upstream changes and verify the rules against the candidate launcher and the Tine starter.
+- **[Upgrading Buck2 and its bundled Prelude](docs/upgrading-buck2.md)** — Compare upstream changes and verify the rules against the candidate launcher and a Buckmod consumer.
 - **[Rule & Provider Reference](docs/reference.md)** — Exact attributes for `cxx_module`, `cxx_module_binary`, and `module_toolchain`; standard library targets; subtargets (`[check]`, `[plan]`, `[object]`, `[bmi]`, `[flags]`, `[gcno]`, `[compilation-database]`); providers for BXL tooling; action categories, depfile validation, and planner diagnostics.
 - **[Architecture & Design Principles](docs/architecture.md)** — Boundaries between project configuration, Prelude, `rules_cppm`, and the compiler; producer/consumer isolation; visibility vs. link forwarding; dynamic planning and Prelude object metadata.
-- **[Buck2 project guides](https://github.com/zhscn/tine/tree/main/docs/buck2)** — End-to-end user guides for the `tine` Buck2 starter template (configurations, dependencies, linking, Split DWARF/coverage, `tine` BXL tools, GCC 16).
+- [Buck2 workspace skill](.agents/skills/rules-cppm/SKILL.md) covers project configuration, dependencies, editor queries and troubleshooting.
 
 ## Verification & testing
 
@@ -141,4 +121,6 @@ python3 tests/demand.py -c smoke.compiler=gcc
 python3 tests/compat/probe.py --clang /usr/bin/clang++
 ```
 
-Full cross-target integration tests (link modes, diamonds, external cells, Split DWARF, coverage, non-cascading builds, Rust FFI, and `tine` BXL checks) live in `tests/integration/` in Tine and exercise the [embedded rule snapshot](docs/upgrading-buck2.md).
+For an end-to-end check with the working rule cells, follow the
+[Buckmod consumer instructions](docs/upgrading-buck2.md#check-the-consuming-workspace).
+The registry integration tests exercise the revisions pinned for distribution.

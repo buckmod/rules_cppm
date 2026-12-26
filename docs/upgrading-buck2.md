@@ -10,9 +10,9 @@ and incremental behavior alongside the API signatures.
 The repository's [DotSlash launcher](../tests/buck2) pins the Linux x86-64
 test binary. The [workspace configuration](../.buckconfig) selects its
 bundled Prelude. A consumer supplies both pieces independently of the
-`rules_cppm` release. In particular, the Tine starter has its own
-launcher (Tine `starter/common/buck2`)
-for several platforms.
+`rules_cppm` release. Buckmod consumers use a project launcher with
+HTTP archive cells and scoped mappings. Check the launcher in
+`buckmod-registry/examples/cpp` separately from the repository smoke tests.
 
 1. Run `./tests/buck2 --version` before changing the pin. Record the Git
    revision printed by the executable. Save the result of the local checks
@@ -138,36 +138,21 @@ This test builds the library with GCC, imports it from a Clang application
 and checks the commands that the developer tools receive. The registry's
 own tests separately verify committed package pins.
 
-### Additional coverage with the frozen starter
-
-Run the [Tine integration suite](https://github.com/zhscn/tine/blob/main/docs/buck2/development.md)
-with the same candidate executable. Start at the rules checkout with
-a sibling checkout of Tine. Build a temporary CLI containing the working
-tree's module rules. The example uses the committed Tine starter.
+For a workspace using mtest, set `BUCKMOD_MTEST` to the independent
+mtest checkout and run both consumer tests. Keep the candidate `BUCK2`
+override for working-tree tests. The registry uses the project launcher
+and pinned commits.
 
 ```sh
-tmp="$(mktemp -d)"
-git -C ../tine archive HEAD | tar -x -C "$tmp"
-mv "$tmp/starter/common/buck/rules_cppm" "$tmp/original-rules"
-cp -R rules "$tmp/starter/common/buck/rules_cppm"
-go -C "$tmp" build -o "$tmp/tine" .
-export PATH="$tmp:$PATH"
-export BUCK2="$PWD/tests/buck2"
-export LLVM_PREFIX
-cd "$tmp/tests/integration"
-python3 ci.py
-RULES_CPPM_GCC=1 python3 integration.py -k test_gcc
+(cd ../buckmod && BUCKMOD_SOURCES=.. BUCKMOD_MTEST=/path/to/mtest python3 tests/test_cpp.py)
+(cd ../buckmod-registry && BUCKMOD_TEST_GCC=1 python3 -m unittest discover -s tests)
 ```
 
-For a focused rerun, use `python3 integration.py -k test_module_link_modes`
-or replace the filter with a test name from `cases/`. Check the
-template's own launcher separately if it still pins another release.
-Use a project with the candidate cell and the temporary CLI to check
-`tine modules check`, `tine compdb`, `tine compdb --source-only`, `tine prepare`
-and Clang's `tine check --syntax --deps`. Verify that a source-only query
-does not trigger a scan and that the full database contains one command
-per configured source. Check platform-specific toolchains on the platforms
-whose launcher entries will change.
+Verify that the source-only database omits scan-generated mappings and
+that the full database includes the configured importers. Inspect
+`cpp_devtools//ide.bxl:prepare` for one translation unit and
+`cpp_devtools//syntax.bxl:check` for Clang diagnostics. Verify the
+platform-specific toolchains for any launcher entries that change.
 
 When investigating a failure, keep the compiler fixed and compare a plain
 Prelude target with a module consumer using the same link style. For a
@@ -179,5 +164,5 @@ the consuming BXL script against the candidate.
 
 Keep the launcher and any required rule changes together. If an API
 change requires a new minimum Buck2 version, document the compatible
-pair for consumers and coordinate the template pin before recommending
+pair for consumers and coordinate the project launcher pin before recommending
 the new rule release.
