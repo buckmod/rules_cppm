@@ -1,7 +1,36 @@
 # Workspace configuration
 
+## Buckmod workspaces
+
+Use `examples/cpp` from the `buckmod-registry` checkout for a new project.
+Copy the entire directory, including dotfiles, outside other Buck2
+workspaces. Follow the registry README to install the two bootstrap pins
+in `.buckconfig.d/registry`. A local registry requires the loopback
+server when the pinned archives are missing from the Buck2 cache.
+
+Use the project launcher with HTTP archive cells and scoped cell mappings.
+The root imports `rules_cppm`, registers the C++ implementation in
+`toolchains` and lists `cpp_devtools` in `dev_deps`. The workspace owns
+`PACKAGE`, `buck/config` and `buck/toolchains`. Declare dependencies in
+`MODULE.bzl` and let the resolver write their cell mappings.
+
+```sh
+./buck2 bxl buckmod//mod.bxl:resolve > modules.lock.tmp &&
+    mv modules.lock.tmp .buckconfig.d/modules.lock
+./buck2 bxl buckmod//mod.bxl:check
+./buck2 run //app:app -m release
+```
+
+Commit the manifest, bootstrap pins and lock. A checkout with valid pins
+can build directly. Run `:check` to detect stale declarations. For a host
+toolchain, set `[rules_cppm] compiler = gcc` in `.buckconfig.local` for
+GCC, or use the Clang default. For a pinned Linux compiler, follow
+`examples/clangup.bzl` in the registry. Test adapters and remote platforms
+are optional workspace choices.
+
 ## Create or integrate a project
 
+The following starter commands apply to the frozen Tine workflow.
 [rules_cppm](https://github.com/zhscn/rules_cppm) provides module rules under `rules/`.
 Tine copies the module rules, toolchain cell, test sources and adapters
 into the project. Inspect their mappings in `.buckconfig`. A fresh
@@ -42,10 +71,7 @@ for the compiler and link driver. Check target-local flags in the compilation
 database. Targets that never use `import std;` may build without standard library module
 sources.
 
-On Linux x86-64 or ARM64, run `clangup install default` or install the team's pinned revision.
-
-Copy the installation directory from `clangup list` into the consumer's
-`[rules_cppm] llvm_prefix`. The template selects libc++, LLD, compiler-rt, and the libgcc
+For a local compiler installation, set `[rules_cppm] llvm_prefix` to its prefix. The template selects libc++, LLD, compiler-rt, and the libgcc
 unwinder. Leave the host default and `PATH` unchanged. An explicit `prefix` in
 `cpp_toolchains` takes precedence. Use a new directory for each package revision, even
 if the Clang version stays the same, so Buck2 rebuilds the relevant BMIs.
@@ -145,7 +171,7 @@ Run `./buck2 clean` after replacing the compiler or system headers in place. If 
 missing indirect shared library, check the final link command and which libraries need
 forwarding through `exported_deps`.
 
-The default `buck/toolchains/BUCK` loads `cpp_toolchains()` from `@rules_cpp_toolchain//toolchains:defs.bzl` to
+The default `buck/toolchains/BUCK` uses `@toolchains//:workspace.bzl` to
 register Clang, module tools, test toolchains, genrule, and Prelude's `python_bootstrap`.
 Module builds and tine checks share `toolchains//:python_bootstrap`, which
 defaults to `python3` on the execution platform's PATH. To pin an interpreter, pass
@@ -155,7 +181,7 @@ in `buck/toolchains/BUCK` using Prelude's system or target-backed toolchain.
 Customize presets in the root `PACKAGE` and toolchains in `buck/toolchains/BUCK`.
 
 To upgrade the rules, review the changes in both rule cells and the
-SDK profile table in `buck/rules_cpp_toolchain/config/targets.bzl`.
+SDK profile table in `buck/toolchains/targets.bzl`.
 Preserve project configuration. Compare the launcher, `buck/config/` and
 `buck/toolchains/` against a fresh starter for the same compiler.
 

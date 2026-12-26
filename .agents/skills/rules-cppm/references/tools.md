@@ -1,8 +1,28 @@
 # Checks, BXL, and troubleshooting
 
+## Buckmod developer tools
+
+In a trusted workspace with `cpp_devtools` registered as a development
+dependency, use explicit `root//` labels from BXL. Keep the target's modifiers
+before `--` and pass BXL arguments after it.
+
+```sh
+./buck2 bxl cpp_devtools//explain.bxl:explain -m release -- --target root//app:app
+./buck2 bxl cpp_devtools//ide.bxl:impact -- --target root//app:app
+./buck2 bxl cpp_devtools//check.bxl:all -- --target root//app:app --deps true
+./buck2 bxl cpp_devtools//syntax.bxl:check -- --target root//app:app --deps true
+```
+
+For `compdb`, `prepare` and `impact`, read the JSON `path` relative to
+the workspace. The combined Clang check returns a report path per
+target. Inspect each report's `data.status` and `data.message` even when
+the command succeeds. The `fmt` and `lint` queries only generate reports.
+After changing Clang configuration files, pass a new `--refresh` value
+to refresh cached checks. Syntax checking returns a list of failed targets.
+
 ## Check and fix sources
 
-Use `tine check --help` to confirm local Buck2 support. tine ships its own BXL scripts and
+The following CLI commands apply to the frozen Tine starter. Tine ships its own BXL scripts and
 loads them for each invocation through a local Git bundle. Leave project scripts and cell
 registrations unchanged. tine looks for Buck2 in `BUCK2`, then the workspace's `./buck2`,
 then `PATH`.
@@ -165,7 +185,11 @@ python3 -m unittest discover -s tests
 ./tests/buck2 run //tests:consumer -c smoke.compiler=gcc
 ```
 
-Tine maintains the project template under `starter/`
+With sibling toolchain, BXL and registry checkouts, also run
+`(cd ../buckmod && BUCKMOD_SOURCES=.. python3 tests/test_cpp.py CppWorkspace.test_consumer)`
+to exercise the working trees. Run the registry tests separately for pinned revisions.
+
+The frozen Tine checkout retains a project template under `starter/`
 and integration tests under `tests/integration/`. Build a temporary Tine CLI containing
 the candidate rules as described in `docs/upgrading-buck2.md`. Change to
 the Tine checkout with `tine` on PATH and `LLVM_PREFIX` set. Run

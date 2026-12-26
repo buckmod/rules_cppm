@@ -1,6 +1,6 @@
 ---
 name: rules-cppm
-description: Create, configure, build, run, test, and troubleshoot C++ projects using Buck2 and rules_cppm. Use for BUCK files loading @rules_cppm, target and configuration queries, single-file builds, editor setup, tine checks, third-party dependencies, and development of the rules themselves. For language-only module design or ordinary CMake work, use the corresponding skill.
+description: Create, configure, build, run, test, and troubleshoot C++ projects using Buck2 and rules_cppm. Use for BUCK files loading @rules_cppm, target and configuration queries, single-file builds, editor setup, Buckmod workspaces, cpp_devtools checks, third-party dependencies, and development of the rules themselves. For language-only module design or ordinary CMake work, use the corresponding skill.
 ---
 
 # rules_cppm and Buck2
@@ -11,21 +11,23 @@ Prefer the project's `./buck2`. Run examples from the root and replace `//app:ap
 
 Inspect cells in `.buckconfig`, root and package `PACKAGE` files, toolchain registrations,
 and the target's `BUCK` file. Find how the project configures `toolchains//:cxx` and
-`toolchains//:modules`. The Tine starter defines aliases such as `-m debug` under
+`toolchains//:modules`. The workspace toolchain defines aliases such as `-m debug` under
 `@rules_cpp_toolchain//config:defs.bzl`. Follow the existing workspace's configuration. For version differences,
 consult local macro definitions and `./buck2 <command> --help`.
 
-Use `tine new demo` to create a standalone project. Commit the generated
-rule cells, toolchain settings and test adapters alongside the sources.
-Build a fresh checkout with the project launcher. In
-trusted workspaces, use `tine modules check //app:app -m release` to inspect module
-dependencies and re-exports. Build, run, and test with the project's Buck2.
+For a new project, start with the [Buckmod workspace](references/workspace.md#buckmod-workspaces)
+in `buckmod-registry/examples/cpp`. Check `MODULE.bzl` and the committed
+`.buckconfig.d/modules.lock`. The root registers `rules_cpp_toolchain`,
+declares `rules_cppm` and may opt into `cpp_devtools` for BXL commands.
+Build a locked checkout directly with the project launcher. Regenerate
+the lock after changing the manifest or registry pins. Keep existing Tine
+projects on their embedded rules unless asked to migrate.
 
 Prefer Prelude's `cxx_library`, `cxx_binary`, and `prebuilt_cxx_library` for ordinary C++.
 Use `cxx_module` for a library. Keep each module's partitions with its primary.
 With rules_cppm v0.8.0 or newer, use `modules = ["net", "net.http"]`
 for primary names that share a library and scan plan. Omit `module` when
-setting `modules`. To upgrade an older snapshot, replace the entire
+setting `modules`. To upgrade a vendored snapshot, replace the entire
 `buck/rules_cppm` cell from the release's `rules/` directory. Verify both
 a single object build and the final link. A source scan can skip unused
 dependency indexes while the link still needs their libraries. Specify `srcs` and declare
@@ -77,7 +79,8 @@ Inspect `./buck2 log what-ran` immediately after the build.
 For quick Clang feedback, use `./buck2 build '//app:app[check]'` or
 `./buck2 build '//app:app[check][main.cc]'` with rules_cppm v0.7.0 or newer. The check uses the configured flags and imported BMIs. Run a full
 build to verify linking. To check dependency sources too, use
-`tine check --syntax //app:app --deps`.
+`./buck2 bxl cpp_devtools//syntax.bxl:check -- --target root//app:app --deps true`.
+Check which test targets the project declares before running the test examples.
 
 ```sh
 ./buck2 build //app:app -m release
@@ -88,8 +91,8 @@ build to verify linking. To check dependency sources too, use
 ```
 
 Pass program arguments after `--`, as in `./buck2 run //app:app -m release -- --help`.
-Use `./buck2 test //math:integration` for the GoogleTest public API test
-in every mode. Load `project_module` from `//buck:testing.bzl` in a
+The frozen Tine starter provides `./buck2 test //math:integration` for the
+GoogleTest public API test in every mode. Load `project_module` from `//buck:testing.bzl` in a
 Tine starter project and put the importer in `integration_srcs`. The
 macro registers tests only in the root cell. It adds `//math:unit` in
 Debug for private helpers. Keep
@@ -124,31 +127,28 @@ read a single artifact path in a script.
 | --- | --- |
 | Compile one unit and its prerequisites | `./buck2 build '//app:app[object][main.cc]'` |
 | Get an interface BMI | `./buck2 build '//math:math[bmi][math.cppm]' --show-output` |
-| Prepare editor inputs for one file | `tine prepare //app:app main.cc` |
+| Prepare editor inputs for one file | `./buck2 bxl cpp_devtools//ide.bxl:prepare -- --target root//app:app --file main.cc` |
 | Export commands for one target | `./buck2 build '//app:app[compilation-database]' -m release --show-full-simple-output` |
-| Export the configured graph for clangd | `tine compdb //app:app -m release` |
-| Export sources for clice | `tine compdb //app:app -m debug --source-only` |
+| Export the configured graph for clangd | `./buck2 bxl cpp_devtools//ide.bxl:compdb -m release -- --target root//app:app` |
+| Export sources for clice | `./buck2 bxl cpp_devtools//ide.bxl:compdb -m debug -- --target root//app:app --source-only true` |
 | Inspect scan results and BMI decisions | `./buck2 build '//math:math[plan]' --show-output` |
 
-Check declarations with `tine modules check //app:app` and trace affected modules
-with `tine impact //app:app`. For workspace formatting and lint, use `tine check`
-or `tine check --all` to rerun cached checks. Bare `tine fmt` edits configured
-sources and headers in place. Use `tine fmt --diff` for a preview. See
-[checks, BXL, and troubleshooting](references/tools.md).
+Use the [BXL results](references/tools.md#buckmod-developer-tools) for
+editor files and diagnostics. These commands return paths to Buck2 outputs.
+When working on an existing Tine checkout, use its CLI for source edits
+and declaration checks.
 
 ## Make project changes
 
 When upgrading Buck2, follow the
 [Prelude upgrade guide](https://github.com/zhscn/rules_cppm/blob/main/docs/upgrading-buck2.md).
-Consumers usually copy only the rules directory. Check its version first. For scanning,
+Check the locked or vendored version first. For scanning,
 import visibility, and BMI scheduling, consult the
 [rules_cppm architecture](https://github.com/zhscn/rules_cppm/blob/main/docs/architecture.md).
 If a project would still need a feature without named modules, look first at Prelude and
-project configuration. See the
-Buck2 project guide (Tine `docs/buck2`) for toolchain
-presets, test targets, and developer commands. Use the
-template development guide (Tine `docs/buck2/development.md`)
-for cross-repository tests.
+project configuration. For workspace presets see `rules_cpp_toolchain/rules/config`.
+For command behavior see `cpp_devtools/bxl`. Use the registry checkout for
+package metadata, pinned commits and the consumer example.
 
 - Read [workspace configuration](references/workspace.md) when creating or integrating a
   project, declaring `cxx_module`, `cxx_module_binary`, or native Prelude targets, or

@@ -2,7 +2,34 @@
 
 Buck2 rules for C++20/23/26 named modules on Linux with **Clang** or **GCC** and on Apple silicon macOS with **Clang**. The compiler reports module imports in P1689 format, Buck2 schedules binary module interface (BMI) and object compilation dynamically in dependency order, and the rules hand the compiled objects to Buck2's bundled Prelude for archiving, shared libraries, and executable linking alongside ordinary C/C++ targets.
 
-## Start a standalone project
+## Use Buckmod
+
+The `examples/cpp` workspace in `buckmod-registry` shows how to consume
+three independent packages. The application declares `rules_cppm` directly,
+registers `rules_cpp_toolchain` once for the workspace and can opt into
+`cpp_devtools` for BXL queries.
+
+```python
+load("@buckmod//:defs.bzl", "module", "toolchain")
+
+manifest = module(
+    "app",
+    deps = {"rules_cppm": "0.8.0"},
+    toolchains = [toolchain("rules_cpp_toolchain", "1")],
+    dev_deps = {"cpp_devtools": "1"},
+)
+```
+
+Use the workspace's HTTP-cell launcher. After bootstrapping the registry,
+regenerate the lock when changing dependencies. Commit the lock alongside
+the manifest. In an existing checkout with those pins, run Buck2 directly.
+
+```sh
+./buck2 run //app:app
+./buck2 bxl cpp_devtools//ide.bxl:compdb -- --target root//app:app
+```
+
+## Use the frozen Tine starter
 
 [Tine](https://github.com/zhscn/tine) creates a Buck2 workspace with a
 DotSlash launcher, compiler presets, checked-in rule cells and tests.

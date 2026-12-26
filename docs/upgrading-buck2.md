@@ -125,9 +125,20 @@ when results differ.
 ## Check the consuming workspace
 
 The [compatibility workflow](../.github/workflows/compat.yml) runs both
-compiler families on Fedora. When updating the rule snapshot in Tine,
-compare the complete `rules/` Git tree at the release tag with the
-`starter/common/buck/rules_cppm/` tree. Tine checks that identity in CI.
+compiler families on Fedora. To verify the working tree with Buckmod,
+use sibling checkouts of `buckmod`, `buckmod-registry`, `rules_cpp_toolchain`
+and `cpp_devtools`. Set `BUCK2` to the absolute path of the candidate
+launcher with HTTP archive cells and scoped cell mappings.
+
+```sh
+(cd ../buckmod && BUCKMOD_SOURCES=.. python3 tests/test_cpp.py CppWorkspace.test_consumer)
+```
+
+This test builds the library with GCC, imports it from a Clang application
+and checks the commands that the developer tools receive. The registry's
+own tests separately verify committed package pins.
+
+### Additional coverage with the frozen starter
 
 Run the [Tine integration suite](https://github.com/zhscn/tine/blob/main/docs/buck2/development.md)
 with the same candidate executable. Start at the rules checkout with
@@ -151,7 +162,7 @@ RULES_CPPM_GCC=1 python3 integration.py -k test_gcc
 For a focused rerun, use `python3 integration.py -k test_module_link_modes`
 or replace the filter with a test name from `cases/`. Check the
 template's own launcher separately if it still pins another release.
-Use a project with the candidate cell and a current tine to check
+Use a project with the candidate cell and the temporary CLI to check
 `tine modules check`, `tine compdb`, `tine compdb --source-only`, `tine prepare`
 and Clang's `tine check --syntax --deps`. Verify that a source-only query
 does not trigger a scan and that the full database contains one command
