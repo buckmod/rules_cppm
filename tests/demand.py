@@ -1,6 +1,7 @@
 """Exercise dynamic module selection with the repository's pinned Buck2."""
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -8,6 +9,104 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def regressions(work, buck, write):
+    (work / "links").mkdir()
+    write(
+        "links/BUCK",
+        """
+load("@rules_cppm//:defs.bzl", "cxx_module", "cxx_module_binary")
+cxx_library(name="native", preferred_linkage="static", srcs=["native.cc"])
+cxx_module(name="base", srcs=["base.cppm","impl.cc"], deps=[":native"])
+cxx_module(name="left", srcs=["left.cppm"], exported_deps=[":base"])
+cxx_module(name="right", srcs=["right.cppm"], deps=[":base"])
+cxx_module(name="unrelated", srcs=["unrelated.cppm"])
+[cxx_module_binary(name=style, link_style=style, srcs=["main.cc"],
+                   deps=[":left",":right",":unrelated"])
+ for style in ["static","static_pic","shared"]]
+constraint(name="optimization", default="debug", values=["debug","release"], visibility=["PUBLIC"])
+[platform(name=k, constraint_values=[":optimization["+k+"]"]) for k in ["debug","release"]]
+[configured_alias(name=k+"_std", actual="rules_cppm//:std", platform=":"+k)
+ for k in ["debug","release"]]
+""",
+    )
+    write("links/native.cc", 'extern "C" int number(){return 20;}')
+    write("links/base.cppm", "export module base;\nexport int value();")
+    body = 'module base:impl;\nextern "C" int number();\nint value(){return number();}'
+    write("links/impl.cc", body)
+    write(
+        "links/left.cppm",
+        "export module left;\nexport import base;\nexport int a(){return value();}",
+    )
+    write(
+        "links/right.cppm",
+        "export module right;\nimport base;\nexport int b(){return value();}",
+    )
+    write(
+        "links/unrelated.cppm",
+        "export module unrelated;\nexport int other(){return 2;}",
+    )
+    write(
+        "links/main.cc",
+        "import left;\nimport right;\nimport unrelated;\nint main(){return a()+b()+other()!=42;}",
+    )
+
+    def actions():
+        text = subprocess.check_output(
+            [ROOT / "tests/buck2", "log", "what-ran"], cwd=work, text=True
+        )
+        return re.findall(r"\((cpp_(?:compile|std) [^)]*)\)\t", text)
+
+    def run():
+        buck("run", "//links:static")
+        return {a.split(" ", 2)[-1] for a in actions()}
+
+    assert "main.cc" in run()
+    assert not run()
+    write("links/impl.cc", body.replace("return number()", "return 1 + number() - 1"))
+    changed = run()
+    assert changed == {"impl.cc"}, changed
+    write(
+        "links/base.cppm",
+        "export module base;\nexport int value();\nexport int extra();",
+    )
+    changed = run()
+    assert {"left.cppm", "right.cppm", "base.cppm"} <= changed, changed
+    assert "unrelated.cppm" not in changed, changed
+    for style in ["static", "static_pic", "shared"]:
+        label = "//links:" + style
+        buck("run", label)
+        plan = json.loads(
+            Path(
+                buck("build", label + "[plan]", "--show-full-simple-output")
+            ).read_text()
+        )
+        assert set(plan["main.cc"]["inputs"]) >= {
+            "left",
+            "right",
+            "base",
+            "unrelated",
+        }, plan
+
+    tools = work / "tests/toolchains/BUCK"
+    tools.write_text(
+        tools.read_text().replace(
+            " + runtime,",
+            ' + runtime + select({"root//links:optimization[release]":["-O2"],"DEFAULT":["-O0"]}),',
+        )
+    )
+    outputs = buck(
+        "build", "//links:debug_std", "//links:release_std", "--show-full-simple-output"
+    ).splitlines()
+    assert len(set(outputs)) == 2 and all(Path(p).is_file() for p in outputs), outputs
+    assert actions().count("cpp_std std") == 2
+    for mode in ("release", "debug"):
+        assert (
+            buck("build", "//links:" + mode + "_std", "--show-full-simple-output")
+            in outputs
+        )
+        assert not actions()
 
 
 def verify(work, flags):
@@ -190,6 +289,8 @@ cxx_module(name="both", module="a", modules=["a"], srcs=[])
 """,
     )
     buck("build", "//invalid:both", error="specify either module or modules")
+
+    regressions(work, buck, write)
 
     for client in ("client", "client_pic", "client_shared"):
         buck("run", "//network:" + client)
