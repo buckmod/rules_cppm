@@ -16,7 +16,8 @@ and the target's `BUCK` file. Find how the project configures `toolchains//:cxx`
 consult local macro definitions and `./buck2 <command> --help`.
 
 Create a [Buckmod workspace](references/workspace.md#buckmod-workspaces)
-with `python3 -m tools.bootstrap ../demo` in a checkout of `buckmod/buckmod`.
+with Copier from `gh:buckmod/buck2-cpp-starter`. Review the selected
+revision before allowing it to run initialization tasks.
 The default pins Git cells. Check `MODULE.bzl` and the committed
 `.buckconfig.d/modules.lock`. The root registers `rules_cpp_toolchain`,
 declares `rules_cppm` and may opt into `cpp_devtools` for BXL commands.
@@ -86,7 +87,7 @@ build to verify linking. To check dependency sources too, use
 
 Pass program arguments after `--`. Run `./buck2 test` with the project's
 [test labels](references/workspace.md#project-tests) and check the executed
-test count. The starter supplies an application and library.
+test count. Run `./buck2 test //app:smoke` for the starter application.
 Each modifier overrides only the constraints it sets. Compare variants
 with `./buck2 build //app:app '//app:app?no_rtti'`. See
 [workspace configuration](references/workspace.md) for aliases, runtimes,
@@ -125,8 +126,9 @@ import visibility, and BMI scheduling, consult the
 [rules_cppm architecture](https://github.com/buckmod/rules_cppm/blob/main/docs/architecture.md).
 If a project would still need a feature without named modules, look first at Prelude and
 project configuration. For workspace presets see `rules_cpp_toolchain/config`.
-For command behavior see `cpp_devtools`. Use Buckmod for the project template and
-registry tools. The official registry holds package and SDK records.
+For command behavior see `cpp_devtools`. The project template lives in
+`buck2-cpp-starter`. Buckmod owns dependency resolution and registry tools.
+The official registry holds package and SDK records.
 
 - Read [workspace configuration](references/workspace.md) when creating or integrating a
   project, declaring `cxx_module`, `cxx_module_binary`, or native Prelude targets, or

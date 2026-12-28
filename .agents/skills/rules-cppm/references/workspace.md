@@ -2,26 +2,32 @@
 
 ## Buckmod workspaces
 
-From a checkout of [buckmod/buckmod](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#create-a-git-workspace),
-use Python 3.11+, Git and DotSlash to create a new directory outside other
-Buck2 workspaces. Use the project's launcher in the generated directory.
+Use the [standalone starter](https://github.com/buckmod/buck2-cpp-starter/tree/v0.1.0)
+with Git, uv, DotSlash and a C++ toolchain. Select a new directory outside
+other Buck2 workspaces. Review the template before using `--trust` to run
+its setup commands.
 
 ```sh
-python3 -m tools.bootstrap ../demo
-cd ../demo
+uvx copier copy --trust --defaults --vcs-ref v0.1.0 gh:buckmod/buck2-cpp-starter demo
+cd demo
 ./buck2 mod check
 ./buck2 run //app:app -m release
+./buck2 test //app:smoke
 ```
 
-The default uses Git commits. Commit `.buckconfig.d/buckmod` (resolver),
-`MODULE.bzl` (dependencies), `.buckconfig.d/modules.lock` (resolved cells)
-and `.buckconfig.d/buckmod-commands` with the project files.
-For a shared snapshot pass `--registry URL` during
-initialization. This writes `.buckconfig.d/registry` for the index. Use
-`--git --registry URL` to keep Git rules with a private catalog. Run
-`python3 -m tools.bootstrap ../demo --update` to refresh the snapshot.
-Add `--resolver-commit SHA` to update only the resolver instead. A loopback URL requires the server on every machine fetching
-uncached archives.
+Copier derives the Buckmod name from the directory. Override it with
+`--data project_name=calc`. Keep the launcher, `.copier-answers.yml`,
+`MODULE.bzl` and all three files under `.buckconfig.d/` in Git.
+For updates between template tags, review the new revision, run
+`uvx copier update --trust` in a clean checkout and inspect the diff.
+
+To [attach a registry](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry)
+to an existing project, run `python3 -m tools.bootstrap ../demo --registry URL`
+from a sibling Buckmod checkout. Commit `.buckconfig.d/registry` and the
+updated configuration. Keep Git pins or change selected dependencies to
+exact versions. Use `--update` alone to refresh the saved registry,
+`--snapshot SHA256` to pin a snapshot or `--resolver-commit SHA` to
+change the resolver independently.
 
 The root owns `PACKAGE`, `buck/config`, `buck/toolchains` and `[commands]`.
 It imports `rules_cppm`, registers `rules_cpp_toolchain` and requests
@@ -85,8 +91,8 @@ ran, including the test process when testing. See
 
 Test the public API through a separate importer. A `cxx_module_binary`
 that returns a failure status on a wrong result can serve as the `test`
-of a Prelude `sh_test`. Run `./buck2 test //app:integration` if the project
-declares that target. Use `cxx_test` for a native test runner.
+of a Prelude `sh_test`. The starter uses this pattern for `//app:smoke`.
+Use `cxx_test` for a native test runner.
 
 For inline tests, see `tests/fixtures/inline/library.bzl` in Buckmod.
 The library macro checks `get_cell_name() == get_root_cell_name()`
