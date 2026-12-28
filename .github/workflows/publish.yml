@@ -1,0 +1,28 @@
+name: Publish
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        options: [withdraw, restore]
+        required: true
+      version:
+        required: true
+        type: string
+      reason:
+        required: true
+        type: string
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: buckmod/buckmod/publish@bf2869c1dfae63518c28a5944f4972c8ba5b5f07
+        with:
+          operation: ${{ inputs.operation || 'publish' }}
+          version: ${{ inputs.version }}
+          reason: ${{ inputs.reason }}

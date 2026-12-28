@@ -127,8 +127,7 @@ when results differ.
 The [compatibility workflow](../.github/workflows/compat.yml) runs both
 compiler families on Fedora. To verify the working tree with Buckmod,
 use sibling checkouts of `buck2-cpp-starter` at `v0.1.0`, `buckmod`,
-`rules_cpp_toolchain` and `cpp_devtools`. The registry suite also needs
-`buckmod-registry`. Set `BUCK2` to the absolute path of the candidate
+`rules_cpp_toolchain` and `cpp_devtools`. Set `BUCK2` to the absolute path of the candidate
 launcher with HTTP archive cells and scoped cell mappings.
 
 ```sh
@@ -136,7 +135,8 @@ launcher with HTTP archive cells and scoped cell mappings.
 ```
 
 This test builds the library with GCC, imports it from a Clang application
-and checks the commands that the developer tools receive. Buckmod's registry tests verify the committed package pins against the data checkout.
+and checks the commands that the developer tools receive. Buckmod's registry tests verify the package revisions pinned in
+`registry/tests/fixtures`.
 
 For a workspace using mtest, set `BUCKMOD_MTEST` to the independent
 mtest checkout and run both consumer tests. Keep the candidate `BUCK2`
