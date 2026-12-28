@@ -8,7 +8,7 @@ other Buck2 workspaces. Review the template before using `--trust` to run
 its setup commands.
 
 ```sh
-uvx copier copy --trust --defaults --vcs-ref v0.1.0 gh:buckmod/buck2-cpp-starter demo
+uvx copier copy --trust --defaults gh:buckmod/buck2-cpp-starter demo
 cd demo
 ./buck2 mod check
 ./buck2 run //app:app -m release
@@ -29,16 +29,15 @@ exact versions. Use `--update` alone to refresh the saved registry,
 `--snapshot SHA256` to pin a snapshot or `--resolver-commit SHA` to
 change the resolver independently.
 
-The root owns `PACKAGE`, `buck/config`, `buck/toolchains` and `[commands]`.
+The root owns `PACKAGE`, `buck/config`, `buck/toolchains` and `[command_groups]`.
 It imports `rules_cppm`, registers `rules_cpp_toolchain` and requests
 `cpp_devtools` through `dev_deps`. Keep the root `BUCK` file and execution
 platform registration for lock verification. Build a locked checkout
 directly. After editing dependencies or bootstrap pins, run
 `./buck2 mod resolve` and `./buck2 mod check`. Use the build's configuration
-overrides for verification. For changes to the command catalog or its
-providers, run the starter's `./buck/sync-commands` before `mod check`.
-Review the generated command fragment and verify `./buck2 cpp --help`.
-Only the root's active direct aliases register commands.
+overrides for verification. Verify `./buck2 cpp --help` after changing
+providers. The group follows the root alias for `cpp_devtools`. The
+toolchain independently supplies `cpp explain` through `cxx_rules`.
 Test [external consumption](deps.md#consume-a-module-library-from-another-repository)
 from another workspace when a library exposes public targets.
 
