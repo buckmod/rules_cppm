@@ -129,8 +129,13 @@ def verify(work, flags):
     def write(path, source):
         (work / path).write_text(source + "\n")
 
-    shutil.copy(ROOT / ".buckconfig", work)
-    shutil.copytree(ROOT / "rules", work / "rules")
+    config = (ROOT / ".buckconfig").read_text().replace("rules_cppm = root\n", "")
+    write(".buckconfig", config.replace("[cells]", "[cells]\nrules_cppm = rules"))
+    rules = work / "rules"
+    rules.mkdir()
+    for pattern in ("BUCK", "*.bzl", "*.py"):
+        for source in ROOT.glob(pattern):
+            shutil.copy(source, rules)
     shutil.copytree(ROOT / "tests/toolchains", work / "tests/toolchains")
     shutil.copytree(ROOT / "tests/network", work / "network")
     write(

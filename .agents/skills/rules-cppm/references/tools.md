@@ -7,7 +7,7 @@ dependency, use explicit `root//` labels from BXL. Keep the target's modifiers
 before `--` and pass BXL arguments after it.
 
 ```sh
-./buck2 bxl cpp_devtools//explain.bxl:explain -m release -- --target root//app:app
+./buck2 bxl cxx_rules//explain.bxl:explain -m release -- --target root//app:app
 ./buck2 bxl cpp_devtools//ide.bxl:impact -- --target root//app:app
 ./buck2 bxl cpp_devtools//check.bxl:all -- --target root//app:app --deps true
 ./buck2 bxl cpp_devtools//syntax.bxl:check -- --target root//app:app --deps true
@@ -92,7 +92,7 @@ package. Inspect the link action if the package is missing.
 
 ## Develop rules_cppm
 
-Start with `rules/defs.bzl` and `rules/toolchain.bzl` in the rules repository. Inspect
+Start with `defs.bzl` and `toolchain.bzl` in the rules repository. Inspect
 `graph.bzl` and `modules.bzl` for planning, `compile.bzl` for compilation, and
 `native.bzl` for linking. First test module and Prelude interoperability with the
 repository's minimal consumer.

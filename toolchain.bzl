@@ -10,6 +10,7 @@ ModuleTools = provider(fields = {
     "root": provider_field(str | Artifact),
     "experimental_non_cascading": provider_field(bool),
     "dep_processor": provider_field(RunInfo),
+    "stdlib_query": provider_field(RunInfo),
 })
 
 def clang_scanner(tools):
@@ -49,6 +50,7 @@ def _impl(ctx):
     return [DefaultInfo(), ModuleTools(
         root = root,
         experimental_non_cascading = a.experimental_non_cascading,
+        stdlib_query = RunInfo(args = cmd_args(python, "-B", a._stdlib, "--query")),
         dep_processor = RunInfo(args = cmd_args(python, "-B", processor.project("depfile.py"), hidden = processor)),
     )]
 
@@ -60,6 +62,7 @@ module_toolchain = rule(
         "experimental_non_cascading": attrs.bool(default = False),
         "_tools": attrs.dep(default = "prelude//cxx/tools:source_listing"),
         "_python": toolchains_common.python_bootstrap(),
+        "_stdlib": attrs.source(default = "rules_cppm//:stdlib.py"),
         "_depfile": attrs.source(default = "rules_cppm//:depfile.py"),
     },
     is_toolchain_rule = True,

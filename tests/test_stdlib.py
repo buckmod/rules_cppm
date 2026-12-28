@@ -4,9 +4,10 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "rules"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import stdlib
 
 
@@ -41,6 +42,20 @@ class ModuleManifest(unittest.TestCase):
                 str(self.source),
             ],
         )
+
+    def test_editor_query(self):
+        self.write(self.entry)
+        for kind, language in (("clang", "c++-module"), ("gcc", "c++")):
+            with patch("stdlib.subprocess.run") as run:
+                run.return_value.returncode = 0
+                run.return_value.stdout = str(self.manifest)
+                self.assertEqual(
+                    stdlib.query_modules(kind, "cc", "-std=c++23"),
+                    {"std": ["-x", language, str(self.source)]},
+                )
+                self.assertEqual(run.call_args.args[0][:2], ["cc", "-std=c++23"])
+                run.return_value.returncode = 1
+                self.assertEqual(stdlib.query_modules(kind, "cc"), {})
 
     def test_invalid_entries(self):
         self.write(self.entry)

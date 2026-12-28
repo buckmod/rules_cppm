@@ -31,6 +31,22 @@ def module_args(manifest, name, backend="clang"):
     return [*args, "-x", "c++" if backend == "gcc" else "c++-module", str(src)]
 
 
+def query_modules(backend, *driver):
+    """Return compile arguments for each available standard module."""
+    query = subprocess.run(
+        [*driver, MANIFEST_QUERY[backend]], text=True, capture_output=True, check=False
+    )
+    path = Path(query.stdout.strip())
+    result = {}
+    if query.returncode == 0 and path.is_file():
+        for name in ("std", "std.compat"):
+            try:
+                result[name] = module_args(path, name, backend)
+            except (KeyError, OSError, ValueError) as error:
+                print(f"Skipping {name} from {path}: {error}", file=sys.stderr)
+    return result
+
+
 def main(backend, name, compiler, *args):
     # Output paths and BMI mappings belong only to the compilation.
     split = args.index("--")
@@ -49,7 +65,10 @@ def main(backend, name, compiler, *args):
 
 if __name__ == "__main__":
     try:
-        main(*sys.argv[1:])
+        if sys.argv[1] == "--query":
+            print(json.dumps(query_modules(*sys.argv[2:])))
+        else:
+            main(*sys.argv[1:])
     except subprocess.CalledProcessError as error:
         sys.exit(error.returncode)
     except (OSError, KeyError, TypeError, ValueError) as error:

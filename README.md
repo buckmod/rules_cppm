@@ -14,9 +14,9 @@ load("@buckmod//:defs.bzl", "module", "toolchain")
 
 manifest = module(
     "app",
-    deps = {"rules_cppm": "0.8.0"},
-    toolchains = [toolchain("rules_cpp_toolchain", "1")],
-    dev_deps = {"cpp_devtools": "1"},
+    deps = {"rules_cppm": "0.9.0"},
+    toolchains = [toolchain("rules_cpp_toolchain", "2")],
+    dev_deps = {"cpp_devtools": "2"},
 )
 ```
 
@@ -34,7 +34,7 @@ The example uses a host Clang installation by default. For host GCC 16 set
 Keep the root `BUCK` and execution platform registration for the lock check.
 
 ```sh
-./buck2 bxl buckmod//mod.bxl:check
+./buck2 mod check
 ./buck2 build '//app:app[check]'
 ./buck2 bxl cpp_devtools//syntax.bxl:check -- --target root//app:app --deps true
 ./buck2 bxl cpp_devtools//check.bxl:all -- --target root//app:app --deps true
@@ -47,7 +47,7 @@ The project owns test targets, execution platforms and remote cache policy.
 
 ## Add to an existing Buck2 workspace
 
-1. Copy [`rules/`](rules/) into your repository (for example, `buck/rules_cppm/`).
+1. Copy [the repository root](.) into your repository (for example, `buck/rules_cppm/`).
 2. Register `rules_cppm = buck/rules_cppm` under `[cells]` in `.buckconfig` and include `rules_cppm//...` in `[parser] target_platform_detector_spec`. See [`.buckconfig`](.buckconfig) for a minimal configuration.
 3. Alongside your Prelude `toolchains//:cxx` (Clang or GCC with makefile header depfiles) and `toolchains//:python_bootstrap`, register `toolchains//:modules` pointing at the same compiler installation via `prefix` or a Buck2-managed `distribution` directory artifact. See [`tests/toolchains/BUCK`](tests/toolchains/BUCK):
 

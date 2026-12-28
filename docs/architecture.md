@@ -33,7 +33,7 @@ decides which compiler outputs to request.
 | How constraints select flags, runtimes and deployment defaults | The project's toolchain registration and configuration files |
 | How to build and run unit and integration tests | Project constraints and Prelude `cxx_test` and `sh_test` |
 | How to build ordinary C and C++, propagate header requirements, select archives and shared libraries, and link executables | Prelude, including its C++ providers and constructors |
-| Which units provide modules, which imports are allowed and which BMIs each compiler action needs | [Module rules](../rules/) using compiler scans and declared dependencies |
+| Which units provide modules, which imports are allowed and which BMIs each compiler action needs | [Module rules](../) using compiler scans and declared dependencies |
 | Whether a particular BMI is readable, and which declarations an import makes visible | The C++ compiler |
 | How to check a translation unit | Module rules bind scanned imports to the Clang action. Prelude collects the diagnostics under `[check]`. |
 | How to check coding style, run lint or explain rebuilds | The optional `cpp_devtools` BXL queries and the project's Clang configuration |
@@ -125,8 +125,8 @@ questions arise along the same path.
 A BMI can be a required compiler input even when its module is hidden
 from source imports. Exposing every reachable BMI as an importable name
 would let applications accidentally depend on private implementation
-details. The [planner](../rules/modules.bzl) publishes names
-separately from the [files needed to load them](../rules/artifacts.bzl).
+details. The [planner](../modules.bzl) publishes names
+separately from the [files needed to load them](../artifacts.bzl).
 
 A static link can mask a missing public link dependency. If `net`
 re-exports `types` and the application calls a function defined there,
@@ -148,16 +148,16 @@ Prelude needs object identities during analysis so that it can plan
 archives and links. The imports of a generated source, or a source with
 conditional imports, may only be known after running the scanner.
 
-1. The [native adapter](../rules/native.bzl) gives Prelude the
+1. The [native adapter](../native.bzl) gives Prelude the
    declared object artifacts. The selected toolchain and header providers
    supply the command used for both scanning and compilation.
 2. Analysis combines declared module names, owning labels and configured
    BMI handles. It rejects conflicting providers, even for names no source
    imports. Only direct and explicitly forwarded names are candidates.
-3. The [planner](../rules/modules.bzl) reads this target's P1689 scans,
+3. The [planner](../modules.bzl) reads this target's P1689 scans,
    checks visibility and requests indices for the external names used
    by its units. It schedules units in import order. For an implementation partition with
-   no importers, [Clang emits only an object](../rules/compile.bzl), even
+   no importers, [Clang emits only an object](../compile.bzl), even
    for a `.cppm` file. GCC also emits a compiled module interface (`.gcm`)
    for every partition. The `[plan]` report records `unused-partition` for
    the Clang case and `gcc-partition` for the GCC case.

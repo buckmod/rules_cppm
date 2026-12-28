@@ -15,9 +15,8 @@ The root imports `rules_cppm`, registers the C++ implementation in
 `MODULE.bzl` and let the resolver write their cell mappings.
 
 ```sh
-./buck2 bxl buckmod//mod.bxl:resolve > modules.lock.tmp &&
-    mv modules.lock.tmp .buckconfig.d/modules.lock
-./buck2 bxl buckmod//mod.bxl:check
+./buck2 mod resolve
+./buck2 mod check
 ./buck2 run //app:app -m release
 ```
 
@@ -45,7 +44,7 @@ module scanning and the standard library module sources.
 Register `cpp_toolchains()` in `buck/toolchains/BUCK` using
 `@toolchains//:workspace.bzl`. Keep `buck/config/BUCK` and the root
 `PACKAGE` consistent with that registration. Check configured inputs
-with `./buck2 bxl cpp_devtools//explain.bxl:explain -- --target root//app:app`.
+with `./buck2 bxl cxx_rules//explain.bxl:explain -- --target root//app:app`.
 A library built as a dependency consumes the root's toolchains.
 
 ## Remote execution
@@ -211,3 +210,7 @@ controls final linking. Module archives use `archive_allow_cache_upload`. Standa
 the compiler cache policy. For generated headers, inspect the producing
 rule. Restore an earlier source revision, rebuild, and check `reproducer.executor` with
 `./buck2 log what-ran --format json`.
+
+For shared Clang BMIs set `[cxx] portable_bmi = true` in the workspace
+or local configuration. Set `[cxx] allow_cache_upload` to choose a compiler
+policy explicitly. Execution platform labels have no effect on these options.

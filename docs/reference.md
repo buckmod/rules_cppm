@@ -1,6 +1,6 @@
 # Rule & Provider Reference
 
-This document specifies the public Starlark API, target attributes, subtargets, providers, toolchain contract, standard library targets, and runtime/planner checks implemented in [`rules/`](../rules/).
+This document specifies the public Starlark API, target attributes, subtargets, providers, toolchain contract, standard library targets, and runtime/planner checks implemented in [the repository root](../).
 
 For architectural rationale and boundary decisions, see [Architecture & Design Principles](architecture.md).
 
@@ -70,7 +70,7 @@ Parameters `name`, `srcs`, `headers`, and `deps` behave as in `cxx_module` (a bi
 
 ### Allowed keyword attributes (`**kwargs`)
 
-[`rules/defs.bzl`](../rules/defs.bzl) enforces a strict allowlist and fails on unsupported attributes (including `compatible_with`, which fails with guidance to use `target_compatible_with` instead):
+[`defs.bzl`](../defs.bzl) enforces a strict allowlist and fails on unsupported attributes (including `compatible_with`, which fails with guidance to use `target_compatible_with` instead):
 
 - **Common to both `cxx_module` and `cxx_module_binary`**:
   - Compile & preprocessor flags: `compiler_flags`, `preprocessor_flags`, `lang_compiler_flags`, `lang_preprocessor_flags`, `flags`
@@ -91,7 +91,7 @@ Parameters `name`, `srcs`, `headers`, and `deps` behave as in `cxx_module` (a bi
 `rules_cppm` depends on three toolchains in the `toolchains` cell:
 
 1. **`toolchains//:cxx`** (Prelude `CxxToolchainInfo`) — Must use `compiler_type` `"clang"` or `"gcc"` with `makefile` header depfiles (`HeadersDepFiles`). Controls compilers, archiver, linker, C++ flags, `runtime_dependency_handling`, `split_debug_mode` (`SplitDebugMode("single")` + `dwp` for Split DWARF), and `gcno_files` (for GCC coverage).
-2. **`toolchains//:python_bootstrap`** (Prelude `PythonBootstrapToolchainInfo`) — Python 3.11+ interpreter used by [`depfile.py`](../rules/depfile.py) and [`stdlib.py`](../rules/stdlib.py).
+2. **`toolchains//:python_bootstrap`** (Prelude `PythonBootstrapToolchainInfo`) — Python 3.11+ interpreter used by [`depfile.py`](../depfile.py) and [`stdlib.py`](../stdlib.py).
 3. **`toolchains//:modules`** (`ModuleTools`) — Registered with `module_toolchain` from `@rules_cppm//:toolchain.bzl`:
 
 ```python
@@ -132,10 +132,10 @@ P1689 imports determine which BMI files a compilation needs. A plain
 `import std;` builds only `std`. A `std.compat` import also needs `std`.
 Planning alone does not query the standard library manifest.
 
-The [standard module targets](../rules/BUCK) expose their BMI as the
+The [standard module targets](../BUCK) expose their BMI as the
 default output. To diagnose a toolchain, build `rules_cppm//:std` or
 `rules_cppm//:std.compat` with the same modifiers as the application.
-[stdlib.py](../rules/stdlib.py) queries the configured compiler, reads
+[stdlib.py](../stdlib.py) queries the configured compiler, reads
 the version 1 manifest and resolves its source and system include paths.
 
 | Compiler | Manifest query | BMI compilation |
@@ -216,7 +216,7 @@ Possible `reason` values:
 
 ## 5. Providers and BXL interfaces
 
-Defined in [`rules/providers.bzl`](../rules/providers.bzl) and [`rules/artifacts.bzl`](../rules/artifacts.bzl):
+Defined in [`providers.bzl`](../providers.bzl) and [`artifacts.bzl`](../artifacts.bzl):
 
 | Provider / Record | Emitted by | Fields & purpose |
 | --- | --- | --- |
@@ -247,7 +247,7 @@ The prefix retains the configured toolchain and target flags. Resolving
 `info.commands` instead requests module scanning and supplies the compiler's
 per-unit import mappings. See [editor queries](../.agents/skills/rules-cppm/references/tools.md#bxl-and-editors).
 
-Prelude providers also emitted by [`rules/native.bzl`](../rules/native.bzl):
+Prelude providers also emitted by [`native.bzl`](../native.bzl):
 - Both rules: `DefaultInfo`, `CxxCompilationDbInfo`, `GcnoFilesInfo` (when `gcno_files` is enabled).
 - `cxx_module`: standard Prelude library providers (`MergedLinkInfo`, `CPreprocessorInfo`, `ThirdPartyBuildInfo`, etc.).
 - `cxx_module_binary`: `RunInfo`, `DistInfo`, `UnixEnvInfo`, and optional `LinkCommandDebugOutputInfo`, `CxxSanitizerRuntimeInfo`, `ValidationInfo`.
@@ -267,7 +267,7 @@ Prelude providers also emitted by [`rules/native.bzl`](../rules/native.bzl):
 | `cpp_module_flags` | `/bin/cp` (`local_only = True`) | Materializes `units/<path>.rsp` with imported BMI artifacts bound as hidden inputs for cold compilation databases. |
 | `cpp_no_bmi` | `/bin/sh` (`local_only = True`) | Diagnostic stub bound to `[bmi][<path>]` for units that do not emit a BMI. |
 
-### Header depfile validation (`rules/depfile.py`)
+### Header depfile validation (`depfile.py`)
 
 Every `cpp_scan`, `check` and `cpp_compile` action runs through `ModuleTools.dep_processor` (`depfile.py`), which rewrites compiler Make depfiles using Prelude's `makefile_to_dep_file.py` and validates every recorded dependency against Buck2's action metadata JSON (`CPP_INPUTS`, version `1`, resolving symlinks from Prelude header trees):
 
@@ -277,7 +277,7 @@ Every `cpp_scan`, `check` and `cpp_compile` action runs through `ModuleTools.dep
 
 ### Planner & analysis checks
 
-[`rules/graph.bzl`](../rules/graph.bzl), [`rules/modules.bzl`](../rules/modules.bzl), [`rules/artifacts.bzl`](../rules/artifacts.bzl), and [`rules/native.bzl`](../rules/native.bzl) fail fast on:
+[`graph.bzl`](../graph.bzl), [`modules.bzl`](../modules.bzl), [`artifacts.bzl`](../artifacts.bzl), and [`native.bzl`](../native.bzl) fail fast on:
 - Empty `srcs` or duplicate package-relative `short_path` entries
 - Unsupported compiler type (must be `"clang"` or `"gcc"`) or non-makefile header depfile mode
 - Cross-compiler module imports (`cannot import <producer> modules into <backend>`)
@@ -304,10 +304,21 @@ Every `cpp_scan`, `check` and `cpp_compile` action runs through `ModuleTools.dep
 
 | Test | Command | What it verifies |
 | --- | --- | --- |
-| Manifest unit tests | `python3 -m unittest discover -s tests` | `rules/stdlib.py` manifest version checks, `local-arguments.system-include-directories`, duplicate/missing entries. |
+| Manifest unit tests | `python3 -m unittest discover -s tests` | `stdlib.py` manifest version checks, `local-arguments.system-include-directories`, duplicate/missing entries. |
 | Clang smoke consumer | `./tests/buck2 run //tests:consumer -c smoke.prefix=/opt/llvm` | Minimal Prelude `cxx_library` + `cxx_module` (interface & implementation partitions + `import std;`) + `cxx_module_binary` using Clang + libc++. |
 | GCC smoke consumer | `./tests/buck2 run //tests:consumer -c smoke.compiler=gcc` | Same consumer graph compiled with GCC and `libstdc++.modules.json`. |
 | Demand-driven imports | `python3 tests/demand.py -c smoke.prefix=/opt/llvm` or `python3 tests/demand.py -c smoke.compiler=gcc` | Verifies skipped generators, changes to imports, forwarding, visibility, duplicate owners, BXL queries, multi-module archives and static, PIC and shared links. |
 | Compiler compatibility probes | `python3 tests/compat/probe.py --clang /usr/bin/clang++ [--gcc /usr/bin/g++] [--extended]` | Emits JSONL compatibility records testing mismatched flags (`-fno-exceptions`, `-fno-rtti`, `-fshort-enums`, `-fPIC`, `-march`, ASan field padding, etc.), stale indirect CMIs, and OpenMP across compilers. |
 
 CI workflow [`.github/workflows/compat.yml`](../.github/workflows/compat.yml) runs the unit tests, Clang 18 compat smoke probe, Clang 23.1.8-2 Buck2 consumer (`ubuntu-24.04`), and GCC 16 Buck2 consumer (`fedora:45`).
+
+## Standard library queries for editors
+
+`ModuleTools.stdlib_query` is a `RunInfo` command. Append the compiler
+kind (`clang` or `gcc`), its executable and the configured driver arguments.
+Use the same working directory and SDK inputs as compilation.
+The command prints a JSON object mapping each available standard module
+name to its compile arguments, with the source path last. A missing
+manifest produces an empty object. Add the original driver arguments,
+the required BMI mappings and the compile flag for an editor command.
+Source-only queries need no BMI or dependency scan.
