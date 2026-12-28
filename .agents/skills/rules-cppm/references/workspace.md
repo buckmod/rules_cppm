@@ -67,8 +67,8 @@ remote_platform(name = "remote", properties = {})
 ./buck2 log what-ran
 ```
 
-Use those exact platform labels. The Clang registration recognizes them
-and embeds source files in PCMs to support reuse in other workspaces.
+Set `[cxx] portable_bmi = true` before sharing PCMs across checkouts.
+Use the actual platform labels declared by the project.
 Match compiler inputs and worker environments. Check where each action
 ran, including the test process when testing. See
 [cache upload settings](#local-execution-and-caching).

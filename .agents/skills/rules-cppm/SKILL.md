@@ -12,7 +12,7 @@ Prefer the project's `./buck2`. Run examples from the root and replace `//app:ap
 Inspect cells in `.buckconfig`, root and package `PACKAGE` files, toolchain registrations,
 and the target's `BUCK` file. Find how the project configures `toolchains//:cxx` and
 `toolchains//:modules`. The workspace toolchain defines aliases such as `-m debug` under
-`@rules_cpp_toolchain//config:defs.bzl`. Follow the existing workspace's configuration. For version differences,
+`@cxx_rules//config:defs.bzl`. Follow the existing workspace's configuration. For version differences,
 consult local macro definitions and `./buck2 <command> --help`.
 
 For a new project, start with the [Buckmod workspace](references/workspace.md#buckmod-workspaces)
@@ -26,7 +26,7 @@ verify the committed file and the effective cell mappings.
 
 Prefer Prelude's `cxx_library`, `cxx_binary`, and `prebuilt_cxx_library` for ordinary C++.
 Use `cxx_module` for a library. Keep each module's partitions with its primary.
-With rules_cppm v0.9.0 or newer, use `modules = ["net", "net.http"]`
+With rules_cppm v0.8.0 or newer, use `modules = ["net", "net.http"]`
 for primary names that share a library and scan plan. Omit `module` when
 setting `modules`. To upgrade a vendored snapshot, replace the entire
 `buck/rules_cppm` cell from the release's repository root. Verify both
