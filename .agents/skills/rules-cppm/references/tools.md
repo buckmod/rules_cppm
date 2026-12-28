@@ -2,15 +2,16 @@
 
 ## Buckmod developer tools
 
-In a trusted workspace with `cpp_devtools` registered as a development
-dependency, use explicit `root//` labels from BXL. Keep the target's modifiers
-before `--` and pass BXL arguments after it.
+Use `./buck2 cpp --help` to check the root's registered commands. The
+starter exposes `cpp explain` through the C++ toolchain and the remaining
+queries through `cpp_devtools`. Use explicit `root//` target labels.
+For direct BXL calls, place modifiers before `--` and query arguments after it.
 
 ```sh
-./buck2 bxl cxx_rules//explain.bxl:explain -m release -- --target root//app:app
-./buck2 bxl cpp_devtools//ide.bxl:impact -- --target root//app:app
-./buck2 bxl cpp_devtools//check.bxl:all -- --target root//app:app --deps true
-./buck2 bxl cpp_devtools//syntax.bxl:check -- --target root//app:app --deps true
+./buck2 cpp explain -m release --target root//app:app
+./buck2 cpp impact --target root//app:app
+./buck2 cpp check --target root//app:app --deps true
+./buck2 cpp syntax --target root//app:app --deps true
 ```
 
 For `compdb`, `prepare` and `impact`, read the JSON `path` relative to
@@ -20,6 +21,8 @@ the command succeeds. The `fmt` and `lint` queries only generate reports.
 After changing Clang configuration files, pass a new `--refresh` value
 to refresh cached checks. Syntax checking returns a list of failed targets.
 
+In CI, use `./buck2 bxl cpp_devtools//check.bxl:ci -- --target root//app:app --deps true`
+for a nonzero exit on compilation failures, tool errors or findings.
 Use `cpp_devtools//check.bxl:fmt` or `cpp_devtools//check.bxl:lint` for
 one check. Review the reported paths and use the project's Clang tools
 to apply fixes to the intended sources. Keep generated files out of edits.
@@ -27,9 +30,9 @@ to apply fixes to the intended sources. Keep generated files out of edits.
 ## BXL and editors
 
 ```sh
-./buck2 bxl cpp_devtools//ide.bxl:compdb -m release -- --target root//app:app
-./buck2 bxl cpp_devtools//ide.bxl:compdb -m debug -- --target root//app:app --source-only true
-./buck2 bxl cpp_devtools//ide.bxl:prepare -- --target root//app:app --file main.cc
+./buck2 cpp compdb -m release --target root//app:app
+./buck2 cpp compdb -m debug --target root//app:app --source-only true
+./buck2 cpp prepare --target root//app:app --file main.cc
 ./buck2 bxl cpp_devtools//ide.bxl:sources -- --target root//app:app
 ```
 

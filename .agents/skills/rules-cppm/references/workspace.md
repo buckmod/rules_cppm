@@ -2,35 +2,36 @@
 
 ## Buckmod workspaces
 
-Use `examples/cpp` from the `buckmod-registry` checkout for a new project.
-Copy the entire directory, including dotfiles, outside other Buck2
-workspaces. Follow the registry README to install the two bootstrap pins
-in `.buckconfig.d/registry`. A local registry requires the loopback
-server when the pinned archives are missing from the Buck2 cache.
-
-Use the project launcher with HTTP archive cells and scoped cell mappings.
-The root imports `rules_cppm`, registers the C++ implementation in
-`toolchains` and lists `cpp_devtools` in `dev_deps`. The workspace owns
-`PACKAGE`, `buck/config` and `buck/toolchains`. Declare dependencies in
-`MODULE.bzl` and let the resolver write their cell mappings.
+From a checkout of [buckmod/registry](https://github.com/buckmod/registry#create-a-git-workspace),
+use Python 3.11+, Git and DotSlash to create a new directory outside other
+Buck2 workspaces. Use the project's launcher in the generated directory.
 
 ```sh
-./buck2 mod resolve
+python3 -m tools.bootstrap ../demo
+cd ../demo
 ./buck2 mod check
 ./buck2 run //app:app -m release
 ```
 
-Commit the manifest, bootstrap pins and lock. A checkout with valid pins
-can build directly. Run `:check` to detect stale declarations. For a host
-toolchain, set `[rules_cppm] compiler = gcc` in `.buckconfig.local` for
-GCC, or use the Clang default. For a pinned Linux compiler, follow
-`examples/clangup.bzl` in the registry. Test adapters and remote platforms
-are optional workspace choices.
+The default uses Git commits. Commit `.buckconfig.d/buckmod` (resolver),
+`MODULE.bzl` (dependencies), `.buckconfig.d/modules.lock` (resolved cells)
+and the project files. For a shared snapshot pass `--registry URL` during
+initialization. This writes `.buckconfig.d/registry` for the paired resolver
+and index. A loopback URL requires the server on every machine fetching
+uncached archives.
 
-Keep the root `BUCK` file, even if it contains no targets. The lock
-check reads the file through Buck2's source model and uses the registered
-execution platform. Run it with the same overrides as the build. See the
-Buckmod skill for changes to the registry and dependency graph.
+The root owns `PACKAGE`, `buck/config`, `buck/toolchains` and `[commands]`.
+It imports `rules_cppm`, registers `rules_cpp_toolchain` and requests
+`cpp_devtools` through `dev_deps`. Keep the root `BUCK` file and execution
+platform registration for lock verification. Build a locked checkout
+directly. After editing dependencies or bootstrap pins, run
+`./buck2 mod resolve` and `./buck2 mod check`. Use the build's configuration
+overrides for verification. Test [external consumption](deps.md#consume-a-module-library-from-another-repository)
+from another workspace when a library exposes public targets.
+
+For pinned Linux SDKs, see [direct release records](https://github.com/buckmod/buckmod/blob/main/docs/toolchains.md#use-direct-sources)
+or [registry profiles](https://github.com/buckmod/registry#build-for-linux-with-a-pinned-sdk).
+Use the Buckmod skill for changes to resolution and cell mappings.
 
 ## Select the compiler
 
@@ -44,12 +45,12 @@ module scanning and the standard library module sources.
 Register `cpp_toolchains()` in `buck/toolchains/BUCK` using
 `@toolchains//:workspace.bzl`. Keep `buck/config/BUCK` and the root
 `PACKAGE` consistent with that registration. Check configured inputs
-with `./buck2 bxl cxx_rules//explain.bxl:explain -- --target root//app:app`.
+with `./buck2 cpp explain --target root//app:app`.
 A library built as a dependency consumes the root's toolchains.
 
 ## Remote execution
 
-The registry example selects local execution. To share a trusted REAPI
+The starter selects local execution. To share a trusted REAPI
 cache or run on workers, configure the service in the machine's Buck2
 settings. Define the desired execution platforms in `buck/platforms/BUCK`.
 Set worker properties to those required by the service.

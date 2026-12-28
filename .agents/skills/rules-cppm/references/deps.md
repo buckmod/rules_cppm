@@ -54,17 +54,25 @@ after each step and compare the imports in `[plan]` with program behavior.
 
 ## Consume a module library from another repository
 
-In a Buckmod workspace, add the library to `deps` in `MODULE.bzl` and
-regenerate the lock. For a library imported as `calc`, use
-`deps = ["calc//math:math"]` in the consumer and `import math;` in C++.
-Build the actual consumer to verify visibility. A CLI query can address
-a cell that the consumer's BUCK file cannot see.
+Give the library a unique `module()` name such as `calc` and declare
+`platform = ["prelude", "toolchains"]` when using the C++ starter.
+Its `PACKAGE` loads `@toolchains//:config.bzl` even when root-only
+registration is skipped. Keep `rules_cppm` in `deps`. Give public targets
+appropriate `visibility` and guard development targets with
+`get_cell_name() == get_root_cell_name()` before creating test labels.
 
-For local edits, put a checkout under the workspace and set
-`local_paths = {"calc": "vendor/calc"}` in the root declaration. The
-registry still defines the library's dependency edges. Test its development
-targets in its own checkout. In a workspace with manually configured cells,
-follow the existing local or Git cell convention.
+In the consuming project's `MODULE.bzl`, add a `git(...)` entry under
+`calc` in `deps`. Pin the full commit and use the same `rules_cppm`
+source as the library. Run `./buck2 mod resolve` and `./buck2 mod check`.
+Build a real importer using `deps = ["calc//math:math"]` and `import math;`.
+The lock check verifies mappings. Only loading the library's packages tests
+whether they declare every cell used by their Starlark files.
+
+For local edits, load `local` from `@buckmod//:defs.bzl`. Put the checkout
+under the root and use `overrides = {"calc": local("vendor/calc")}`
+to read its own manifest. Use `local_paths` for a registry package when
+the registry should still supply its dependency edges. Resolve and check
+after changing either selection.
 
 - If two libraries import fmt, select one provider for the graph. Each
   library must declare its own direct edge. Use the caller's `rename`

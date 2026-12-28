@@ -4,40 +4,32 @@ Buck2 rules for C++20/23/26 named modules on Linux with **Clang** or **GCC** and
 
 ## Use Buckmod
 
-The `examples/cpp` workspace in `buckmod-registry` shows how to consume
-three independent packages. The application declares `rules_cppm` directly,
-registers `rules_cpp_toolchain` once for the workspace and can opt into
-`cpp_devtools` for BXL queries.
-
-```python
-load("@buckmod//:defs.bzl", "module", "toolchain")
-
-manifest = module(
-    "app",
-    deps = {"rules_cppm": "0.9.0"},
-    toolchains = [toolchain("rules_cpp_toolchain", "0.1.0")],
-    dev_deps = {"cpp_devtools": "0.1.0"},
-)
-```
-
-Use the workspace's HTTP-cell launcher. After bootstrapping the registry,
-regenerate the lock when changing dependencies. Commit the lock alongside
-the manifest. In an existing checkout with those pins, run Buck2 directly.
+Use the [Git starter](https://github.com/buckmod/registry#create-a-git-workspace)
+for a new project. From a checkout of `buckmod/registry`, run
 
 ```sh
+python3 -m tools.bootstrap ../demo
+cd ../demo
 ./buck2 run //app:app
-./buck2 bxl cpp_devtools//ide.bxl:compdb -- --target root//app:app
+./buck2 cpp compdb --target root//app:app
 ```
 
-The example uses a host Clang installation by default. For host GCC 16 set
-`compiler = gcc` in the `[rules_cppm]` section of `.buckconfig.local`.
-Keep the root `BUCK` and execution platform registration for the lock check.
+The root pins `rules_cppm` in `deps`, registers `rules_cpp_toolchain` once
+and selects `cpp_devtools` in `dev_deps`. The default uses Git commits
+and the installed Clang. For GCC 16, pass `-c rules_cppm.compiler=gcc` on
+Linux. Exact package versions in the [snapshot example](https://github.com/buckmod/registry/blob/main/examples/cpp/MODULE.bzl)
+require a registry or a matching source supplied by the root.
+
+A locked checkout builds directly. After changing dependencies run
+`./buck2 mod resolve` and commit the updated lock with `MODULE.bzl`.
+For a reusable library, declare `platform = ["prelude", "toolchains"]`
+alongside its direct dependencies. See [consuming a library](.agents/skills/rules-cppm/references/deps.md#consume-a-module-library-from-another-repository).
 
 ```sh
 ./buck2 mod check
 ./buck2 build '//app:app[check]'
-./buck2 bxl cpp_devtools//syntax.bxl:check -- --target root//app:app --deps true
-./buck2 bxl cpp_devtools//check.bxl:all -- --target root//app:app --deps true
+./buck2 cpp syntax --target root//app:app --deps true
+./buck2 cpp check --target root//app:app --deps true
 ```
 
 The last three commands use Clang. Syntax checks report failed targets.

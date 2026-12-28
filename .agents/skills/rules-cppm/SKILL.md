@@ -15,12 +15,13 @@ and the target's `BUCK` file. Find how the project configures `toolchains//:cxx`
 `@cxx_rules//config:defs.bzl`. Follow the existing workspace's configuration. For version differences,
 consult local macro definitions and `./buck2 <command> --help`.
 
-For a new project, start with the [Buckmod workspace](references/workspace.md#buckmod-workspaces)
-in `buckmod-registry/examples/cpp`. Check `MODULE.bzl` and the committed
+Create a [Buckmod workspace](references/workspace.md#buckmod-workspaces)
+with `python3 -m tools.bootstrap ../demo` in a checkout of `buckmod/registry`.
+The default pins Git cells. Check `MODULE.bzl` and the committed
 `.buckconfig.d/modules.lock`. The root registers `rules_cpp_toolchain`,
 declares `rules_cppm` and may opt into `cpp_devtools` for BXL commands.
 Build a locked checkout directly with the project launcher. Regenerate
-the lock after changing the manifest or registry pins. Run
+the lock after changing the manifest or bootstrap pins. Run
 `./buck2 mod check` with the same configuration to
 verify the committed file and the effective cell mappings.
 
@@ -75,7 +76,7 @@ when reproducing a build. Inspect `./buck2 log what-ran` immediately afterward.
 For quick Clang feedback, use `./buck2 build '//app:app[check]'` or
 `./buck2 build '//app:app[check][main.cc]'` with rules_cppm v0.7.0 or newer. The check uses the configured flags and imported BMIs. Run a full
 build to verify linking. To check dependency sources too, use
-`./buck2 bxl cpp_devtools//syntax.bxl:check -- --target root//app:app --deps true`.
+`./buck2 cpp syntax --target root//app:app --deps true`.
 
 ```sh
 ./buck2 build //app:app -m debug -m asan
@@ -85,7 +86,7 @@ build to verify linking. To check dependency sources too, use
 
 Pass program arguments after `--`. Run `./buck2 test` with the project's
 [test labels](references/workspace.md#project-tests) and check the executed
-test count. The registry example supplies an application and library.
+test count. The starter supplies an application and library.
 Each modifier overrides only the constraints it sets. Compare variants
 with `./buck2 build //app:app '//app:app?no_rtti'`. See
 [workspace configuration](references/workspace.md) for aliases, runtimes,
@@ -106,10 +107,10 @@ read a single artifact path in a script.
 | --- | --- |
 | Compile one unit and its prerequisites | `./buck2 build '//app:app[object][main.cc]'` |
 | Get an interface BMI | `./buck2 build '//math:math[bmi][math.cppm]' --show-output` |
-| Prepare editor inputs for one file | `./buck2 bxl cpp_devtools//ide.bxl:prepare -- --target root//app:app --file main.cc` |
+| Prepare editor inputs for one file | `./buck2 cpp prepare --target root//app:app --file main.cc` |
 | Export commands for one target | `./buck2 build '//app:app[compilation-database]' -m release --show-full-simple-output` |
-| Export the configured graph for clangd | `./buck2 bxl cpp_devtools//ide.bxl:compdb -m release -- --target root//app:app` |
-| Export sources for clice | `./buck2 bxl cpp_devtools//ide.bxl:compdb -m debug -- --target root//app:app --source-only true` |
+| Export the configured graph for clangd | `./buck2 cpp compdb -m release --target root//app:app` |
+| Export sources for clice | `./buck2 cpp compdb -m debug --target root//app:app --source-only true` |
 | Inspect scan results and BMI decisions | `./buck2 build '//math:math[plan]' --show-output` |
 
 Use the [BXL results](references/tools.md#buckmod-developer-tools) for
