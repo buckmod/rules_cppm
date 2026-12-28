@@ -2,7 +2,7 @@
 
 ## Buckmod workspaces
 
-Use the [standalone starter](https://github.com/buckmod/buck2-cpp-starter/tree/v0.1.0)
+Use the [standalone starter](https://github.com/buckmod/buck2-cpp-starter/tree/v0.2.0)
 with Git, uv, DotSlash and a C++ toolchain. Select a new directory outside
 other Buck2 workspaces. Review the template before using `--trust` to run
 its setup commands.
