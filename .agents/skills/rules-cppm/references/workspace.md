@@ -2,7 +2,7 @@
 
 ## Buckmod workspaces
 
-From a checkout of [buckmod/registry](https://github.com/buckmod/registry#create-a-git-workspace),
+From a checkout of [buckmod/buckmod](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#create-a-git-workspace),
 use Python 3.11+, Git and DotSlash to create a new directory outside other
 Buck2 workspaces. Use the project's launcher in the generated directory.
 
@@ -15,9 +15,12 @@ cd ../demo
 
 The default uses Git commits. Commit `.buckconfig.d/buckmod` (resolver),
 `MODULE.bzl` (dependencies), `.buckconfig.d/modules.lock` (resolved cells)
-and the project files. For a shared snapshot pass `--registry URL` during
-initialization. This writes `.buckconfig.d/registry` for the paired resolver
-and index. A loopback URL requires the server on every machine fetching
+and `.buckconfig.d/buckmod-commands` with the project files.
+For a shared snapshot pass `--registry URL` during
+initialization. This writes `.buckconfig.d/registry` for the index. Use
+`--git --registry URL` to keep Git rules with a private catalog. Run
+`python3 -m tools.bootstrap ../demo --update` to refresh the snapshot.
+Add `--resolver-commit SHA` to update only the resolver instead. A loopback URL requires the server on every machine fetching
 uncached archives.
 
 The root owns `PACKAGE`, `buck/config`, `buck/toolchains` and `[commands]`.
@@ -26,11 +29,15 @@ It imports `rules_cppm`, registers `rules_cpp_toolchain` and requests
 platform registration for lock verification. Build a locked checkout
 directly. After editing dependencies or bootstrap pins, run
 `./buck2 mod resolve` and `./buck2 mod check`. Use the build's configuration
-overrides for verification. Test [external consumption](deps.md#consume-a-module-library-from-another-repository)
+overrides for verification. For changes to the command catalog or its
+providers, run the starter's `./buck/sync-commands` before `mod check`.
+Review the generated command fragment and verify `./buck2 cpp --help`.
+Only the root's active direct aliases register commands.
+Test [external consumption](deps.md#consume-a-module-library-from-another-repository)
 from another workspace when a library exposes public targets.
 
 For pinned Linux SDKs, see [direct release records](https://github.com/buckmod/buckmod/blob/main/docs/toolchains.md#use-direct-sources)
-or [registry profiles](https://github.com/buckmod/registry#build-for-linux-with-a-pinned-sdk).
+or [registry profiles](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#build-for-linux-with-a-pinned-sdk).
 Use the Buckmod skill for changes to resolution and cell mappings.
 
 ## Select the compiler

@@ -16,7 +16,7 @@ and the target's `BUCK` file. Find how the project configures `toolchains//:cxx`
 consult local macro definitions and `./buck2 <command> --help`.
 
 Create a [Buckmod workspace](references/workspace.md#buckmod-workspaces)
-with `python3 -m tools.bootstrap ../demo` in a checkout of `buckmod/registry`.
+with `python3 -m tools.bootstrap ../demo` in a checkout of `buckmod/buckmod`.
 The default pins Git cells. Check `MODULE.bzl` and the committed
 `.buckconfig.d/modules.lock`. The root registers `rules_cpp_toolchain`,
 declares `rules_cppm` and may opt into `cpp_devtools` for BXL commands.
@@ -125,8 +125,8 @@ import visibility, and BMI scheduling, consult the
 [rules_cppm architecture](https://github.com/buckmod/rules_cppm/blob/main/docs/architecture.md).
 If a project would still need a feature without named modules, look first at Prelude and
 project configuration. For workspace presets see `rules_cpp_toolchain/config`.
-For command behavior see `cpp_devtools`. Use the registry checkout for
-package metadata, pinned commits and the consumer example.
+For command behavior see `cpp_devtools`. Use Buckmod for the project template and
+registry tools. The official registry holds package and SDK records.
 
 - Read [workspace configuration](references/workspace.md) when creating or integrating a
   project, declaring `cxx_module`, `cxx_module_binary`, or native Prelude targets, or

@@ -12,7 +12,7 @@ test binary. The [workspace configuration](../.buckconfig) selects its
 bundled Prelude. A consumer supplies both pieces independently of the
 `rules_cppm` release. Buckmod consumers use a project launcher with
 HTTP archive cells and scoped mappings. Check the launcher in
-`buckmod-registry/examples/cpp` separately from the repository smoke tests.
+`buckmod/templates/cpp` separately from the repository smoke tests.
 
 1. Run `./tests/buck2 --version` before changing the pin. Record the Git
    revision printed by the executable. Save the result of the local checks
@@ -135,17 +135,16 @@ launcher with HTTP archive cells and scoped cell mappings.
 ```
 
 This test builds the library with GCC, imports it from a Clang application
-and checks the commands that the developer tools receive. The registry's
-own tests separately verify committed package pins.
+and checks the commands that the developer tools receive. Buckmod's registry tests verify the committed package pins against the data checkout.
 
 For a workspace using mtest, set `BUCKMOD_MTEST` to the independent
 mtest checkout and run both consumer tests. Keep the candidate `BUCK2`
-override for working-tree tests. The registry uses the project launcher
+override for working-tree tests. The registry suite uses the project launcher
 and pinned commits.
 
 ```sh
 (cd ../buckmod && BUCKMOD_SOURCES=.. BUCKMOD_MTEST=/path/to/mtest python3 tests/test_cpp.py)
-(cd ../buckmod-registry && BUCKMOD_TEST_GCC=1 python3 -m unittest discover -s tests)
+(cd ../buckmod && BUCKMOD_TEST_GCC=1 python3 -m unittest discover -s registry/tests)
 ```
 
 Verify that the source-only database omits scan-generated mappings and

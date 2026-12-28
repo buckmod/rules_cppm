@@ -21,10 +21,11 @@ the command succeeds. The `fmt` and `lint` queries only generate reports.
 After changing Clang configuration files, pass a new `--refresh` value
 to refresh cached checks. Syntax checking returns a list of failed targets.
 
-In CI, use `./buck2 bxl cpp_devtools//check.bxl:ci -- --target root//app:app --deps true`
+In CI, use `./buck2 cpp ci --target root//app:app --deps true`
 for a nonzero exit on compilation failures, tool errors or findings.
-Use `cpp_devtools//check.bxl:fmt` or `cpp_devtools//check.bxl:lint` for
-one check. Review the reported paths and use the project's Clang tools
+Use `./buck2 cpp fmt` or `./buck2 cpp lint` for individual reports.
+If a workspace has no `cpp ci` registration, invoke
+`./buck2 bxl cpp_devtools//check.bxl:ci -- --target root//app:app --deps true`. Review the reported paths and use the project's Clang tools
 to apply fixes to the intended sources. Keep generated files out of edits.
 
 ## BXL and editors
@@ -106,6 +107,6 @@ python3 -m unittest discover -s tests
 ./tests/buck2 run //tests:consumer -c smoke.compiler=gcc
 ```
 
-With sibling toolchain, BXL and registry checkouts, also run
+With sibling toolchain, BXL and Buckmod checkouts, also run
 `(cd ../buckmod && BUCKMOD_SOURCES=.. python3 tests/test_cpp.py CppWorkspace.test_consumer)`
-to exercise the working trees. Run the registry tests separately for pinned revisions.
+to exercise the working trees. Use Buckmod’s `registry/tests` with the official data checkout for pinned revisions.

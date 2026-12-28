@@ -4,8 +4,8 @@ Buck2 rules for C++20/23/26 named modules on Linux with **Clang** or **GCC** and
 
 ## Use Buckmod
 
-Use the [Git starter](https://github.com/buckmod/registry#create-a-git-workspace)
-for a new project. From a checkout of `buckmod/registry`, run
+Use the [Git starter](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#create-a-git-workspace)
+for a new project. From a checkout of `buckmod/buckmod`, run
 
 ```sh
 python3 -m tools.bootstrap ../demo
@@ -17,7 +17,7 @@ cd ../demo
 The root pins `rules_cppm` in `deps`, registers `rules_cpp_toolchain` once
 and selects `cpp_devtools` in `dev_deps`. The default uses Git commits
 and the installed Clang. For GCC 16, pass `-c rules_cppm.compiler=gcc` on
-Linux. Exact package versions in the [snapshot example](https://github.com/buckmod/registry/blob/main/examples/cpp/MODULE.bzl)
+Linux. Exact package versions in the [snapshot example](https://github.com/buckmod/buckmod/blob/main/templates/cpp/MODULE.bzl)
 require a registry or a matching source supplied by the root.
 
 A locked checkout builds directly. After changing dependencies run
