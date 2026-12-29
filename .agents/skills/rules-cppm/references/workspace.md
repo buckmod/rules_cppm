@@ -22,8 +22,7 @@ For updates between template tags, review the new revision, run
 `uvx copier update --trust` in a clean checkout and inspect the diff.
 
 To [use published versions](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry),
-select a resolver supporting format 5 and edit the exact versions in
-`MODULE.bzl`. From a sibling Buckmod checkout, run
+edit the exact versions in `MODULE.bzl`. From a sibling Buckmod checkout, run
 `python3 -m tools.bootstrap ../demo --registry URL`. Commit the declaration,
 resolver pin and lock. Subsequent checks replay exact records in the lock.
 Repeat the import when adding releases that the lock does not contain.

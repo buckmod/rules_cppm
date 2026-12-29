@@ -6,4 +6,4 @@ buckmod = root
 
 [external_cell_buckmod]
 git_origin = https://github.com/buckmod/buckmod.git
-commit_hash = 2918ae354d38fb77e319ed36fa732612c93570a1
+commit_hash = d5d8c03d4f54dde164c9c59540a926ec58deb8f7

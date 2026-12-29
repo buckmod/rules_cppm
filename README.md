@@ -6,8 +6,8 @@ Buck2 rules for C++20/23/26 named modules on Linux with **Clang** or **GCC** and
 
 Create a project from the [standalone C++ starter](https://github.com/buckmod/buck2-cpp-starter/tree/v0.3.0).
 Install Git, uv, DotSlash and a local C++ toolchain. Review the template
-before granting `--trust`. Copier runs Buck2 to resolve the dependencies,
-synchronize commands and verify the lock.
+before granting `--trust`. Copier runs Buck2 to resolve dependencies and verify
+the lock. The root configuration registers workspace commands.
 
 ```sh
 uvx copier copy --trust --defaults --vcs-ref v0.3.0 gh:buckmod/buck2-cpp-starter demo
