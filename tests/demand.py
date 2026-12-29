@@ -131,6 +131,7 @@ def verify(work, flags):
 
     config = (ROOT / ".buckconfig").read_text().replace("rules_cppm = root\n", "")
     write(".buckconfig", config.replace("[cells]", "[cells]\nrules_cppm = rules"))
+    shutil.copyfile(ROOT / "tests/upstream.buckconfig", work / ".buckconfig.local")
     rules = work / "rules"
     rules.mkdir()
     for pattern in ("BUCK", "*.bzl", "*.py"):

@@ -77,7 +77,7 @@ when reproducing a build. Inspect `./buck2 log what-ran` immediately afterward.
 For quick Clang feedback, use `./buck2 build '//app:app[check]'` or
 `./buck2 build '//app:app[check][main.cc]'` with rules_cppm v0.7.0 or newer. The check uses the configured flags and imported BMIs. Run a full
 build to verify linking. To check dependency sources too, use
-`./buck2 cpp syntax --target root//app:app --deps true`.
+`./buck2 bxl syntax -- --target root//app:app --deps true`.
 
 ```sh
 ./buck2 build //app:app -m debug -m asan
@@ -108,10 +108,10 @@ read a single artifact path in a script.
 | --- | --- |
 | Compile one unit and its prerequisites | `./buck2 build '//app:app[object][main.cc]'` |
 | Get an interface BMI | `./buck2 build '//math:math[bmi][math.cppm]' --show-output` |
-| Prepare editor inputs for one file | `./buck2 cpp prepare --target root//app:app --file main.cc` |
+| Prepare editor inputs for one file | `./buck2 bxl prepare -- --target root//app:app --file main.cc` |
 | Export commands for one target | `./buck2 build '//app:app[compilation-database]' -m release --show-full-simple-output` |
-| Export the configured graph for clangd | `./buck2 cpp compdb -m release --target root//app:app` |
-| Export sources for clice | `./buck2 cpp compdb -m debug --target root//app:app --source-only true` |
+| Export the configured graph for clangd | `./buck2 bxl compdb -m release -- --target root//app:app` |
+| Export sources for clice | `./buck2 bxl compdb -m debug -- --target root//app:app --source-only true` |
 | Inspect scan results and BMI decisions | `./buck2 build '//math:math[plan]' --show-output` |
 
 Use the [BXL results](references/tools.md#buckmod-developer-tools) for

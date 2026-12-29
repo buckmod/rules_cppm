@@ -2,16 +2,16 @@
 
 ## Buckmod developer tools
 
-Use `./buck2 cpp --help` to check the root's registered commands. The
-starter exposes `cpp explain` through the C++ toolchain and the remaining
+Use `./buck2 bxl compdb -- --help` to inspect the compdb arguments. The
+starter exposes `bxl explain` through the C++ toolchain and the remaining
 queries through `cpp_devtools`. Use explicit `root//` target labels.
 For direct BXL calls, place modifiers before `--` and query arguments after it.
 
 ```sh
-./buck2 cpp explain -m release --target root//app:app
-./buck2 cpp impact --target root//app:app
-./buck2 cpp check --target root//app:app --deps true
-./buck2 cpp syntax --target root//app:app --deps true
+./buck2 bxl explain -m release -- --target root//app:app
+./buck2 bxl impact -- --target root//app:app
+./buck2 bxl check -- --target root//app:app --deps true
+./buck2 bxl syntax -- --target root//app:app --deps true
 ```
 
 For `compdb`, `prepare` and `impact`, read the JSON `path` relative to
@@ -21,19 +21,19 @@ the command succeeds. The `fmt` and `lint` queries only generate reports.
 After changing Clang configuration files, pass a new `--refresh` value
 to refresh cached checks. Syntax checking returns a list of failed targets.
 
-In CI, use `./buck2 cpp ci --target root//app:app --deps true`
+In CI, use `./buck2 bxl ci -- --target root//app:app --deps true`
 for a nonzero exit on compilation failures, tool errors or findings.
-Use `./buck2 cpp fmt` or `./buck2 cpp lint` for individual reports.
-If a workspace has no `cpp ci` registration, invoke
+Use `./buck2 bxl fmt -- --target root//app:app` or `./buck2 bxl lint -- --target root//app:app` for individual reports.
+If a workspace has no `bxl ci` registration, invoke
 `./buck2 bxl cpp_devtools//check.bxl:ci -- --target root//app:app --deps true`. Review the reported paths and use the project's Clang tools
 to apply fixes to the intended sources. Keep generated files out of edits.
 
 ## BXL and editors
 
 ```sh
-./buck2 cpp compdb -m release --target root//app:app
-./buck2 cpp compdb -m debug --target root//app:app --source-only true
-./buck2 cpp prepare --target root//app:app --file main.cc
+./buck2 bxl compdb -m release -- --target root//app:app
+./buck2 bxl compdb -m debug -- --target root//app:app --source-only true
+./buck2 bxl prepare -- --target root//app:app --file main.cc
 ./buck2 bxl cpp_devtools//ide.bxl:sources -- --target root//app:app
 ```
 
@@ -99,7 +99,9 @@ package. Inspect the link action if the package is missing.
 Start with `defs.bzl` and `toolchain.bzl` in the rules repository. Inspect
 `graph.bzl` and `modules.bzl` for planning, `compile.bzl` for compilation, and
 `native.bzl` for linking. First test module and Prelude interoperability with the
-repository's minimal consumer.
+repository's minimal consumer. In a fresh upstream test checkout, copy
+`tests/upstream.buckconfig` to `.buckconfig.local` for the stock binary.
+Keep the native Buckmod tests in a checkout with the default configuration.
 
 ```sh
 python3 -m unittest discover -s tests
@@ -107,7 +109,7 @@ python3 -m unittest discover -s tests
 ./tests/buck2 run //tests:consumer -c smoke.compiler=gcc
 ```
 
-With sibling checkouts of `buck2-cpp-starter` at `v0.3.0`, `rules_cpp_toolchain`,
+With sibling checkouts of `buck2-cpp-starter`, `rules_cpp_toolchain`,
 `cpp_devtools` and `buckmod`, also run
 `(cd ../buckmod && BUCKMOD_SOURCES=.. python3 tests/test_cpp.py CppWorkspace.test_consumer)`
 to exercise the working trees. Use Buckmod’s `registry/tests` with the official data checkout for pinned revisions.

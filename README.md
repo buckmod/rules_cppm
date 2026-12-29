@@ -4,17 +4,17 @@ Buck2 rules for C++20/23/26 named modules on Linux with **Clang** or **GCC** and
 
 ## Use Buckmod
 
-Create a project from the [standalone C++ starter](https://github.com/buckmod/buck2-cpp-starter/tree/v0.3.0).
+Create a project from the [standalone C++ starter](https://github.com/buckmod/buck2-cpp-starter/tree/main).
 Install Git, uv, DotSlash and a local C++ toolchain. Review the template
 before granting `--trust`. Copier runs Buck2 to resolve dependencies and verify
-the lock. The root configuration registers workspace commands.
+the lock. The root configuration defines BXL aliases.
 
 ```sh
-uvx copier copy --trust --defaults --vcs-ref v0.3.0 gh:buckmod/buck2-cpp-starter demo
+uvx copier copy --trust --defaults --vcs-ref main gh:buckmod/buck2-cpp-starter demo
 cd demo
 ./buck2 run //app:app
 ./buck2 test //app:smoke
-./buck2 cpp compdb --target root//app:app
+./buck2 bxl compdb -- --target root//app:app
 ```
 
 The root pins `rules_cppm` in `deps`, registers `rules_cpp_toolchain` once
@@ -31,8 +31,8 @@ alongside its direct dependencies. See [consuming a library](.agents/skills/rule
 ```sh
 ./buck2 mod check
 ./buck2 build '//app:app[check]'
-./buck2 cpp syntax --target root//app:app --deps true
-./buck2 cpp check --target root//app:app --deps true
+./buck2 bxl syntax -- --target root//app:app --deps true
+./buck2 bxl check -- --target root//app:app --deps true
 ```
 
 The last three commands use Clang. Syntax checks report failed targets.
@@ -104,7 +104,12 @@ Keep ordinary C/C++ libraries, header targets, executables, and tests in Prelude
 
 This repository includes unit tests for standard library manifest parsing (`tests/test_stdlib.py`), a minimal Clang/GCC smoke consumer ([`tests/BUCK`](tests/BUCK) using a native library, an interface partition, an implementation partition, and `import std;`), and compiler BMI compatibility probes ([`tests/compat/`](tests/compat/)).
 
-Run from the repository root with DotSlash, Python 3.11+, and a matching Clang/libc++ or GCC/libstdc++ installation (the pinned [`tests/buck2`](tests/buck2) launcher fetches Buck2 and its bundled Prelude on first use):
+Run the upstream checks in a clean checkout with DotSlash, Python 3.11+
+and a matching Clang/libc++ or GCC/libstdc++ installation.
+The pinned [launcher](tests/buck2) ships only Prelude. For this checkout,
+copy [the upstream settings](tests/upstream.buckconfig) to
+`.buckconfig.local` to disable the Buckmod cell. Use a separate checkout
+with the normal configuration for `buck2 mod` commands.
 
 ```sh
 python3 -m unittest discover -s tests

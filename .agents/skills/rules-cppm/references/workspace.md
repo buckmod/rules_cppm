@@ -2,7 +2,7 @@
 
 ## Buckmod workspaces
 
-Use the [standalone starter](https://github.com/buckmod/buck2-cpp-starter/tree/v0.3.0)
+Use the [standalone starter](https://github.com/buckmod/buck2-cpp-starter/tree/main)
 with Git, uv, DotSlash and a C++ toolchain. Select a new directory outside
 other Buck2 workspaces. Review the template before using `--trust` to run
 its setup commands.
@@ -17,24 +17,24 @@ cd demo
 
 Copier derives the Buckmod name from the directory. Override it with
 `--data project_name=calc`. Keep the launcher, `.copier-answers.yml`,
-`MODULE.bzl` and the resolver pin and lock under `.buckconfig.d/` in Git.
+`MODULE.bzl` and the lock under `.buckconfig.d/` in Git.
 For updates between template tags, review the new revision, run
 `uvx copier update --trust` in a clean checkout and inspect the diff.
 
 To [use published versions](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry),
 edit the exact versions in `MODULE.bzl`. From a sibling Buckmod checkout, run
-`python3 -m tools.bootstrap ../demo --registry URL`. Commit the declaration,
-resolver pin and lock. Subsequent checks replay exact records in the lock.
+`python3 -m tools.bootstrap ../demo --registry URL`. Commit the declaration
+and lock. Subsequent checks replay exact records in the lock.
 Repeat the import when adding releases that the lock does not contain.
 
-The root owns `PACKAGE`, `buck/config`, `buck/toolchains` and `[command_groups]`.
+The root owns `PACKAGE`, `buck/config`, `buck/toolchains` and `[bxl_aliases]`.
 It imports `rules_cppm`, registers `rules_cpp_toolchain` and requests
 `cpp_devtools` through `dev_deps`. Build a locked checkout
-directly. After editing dependencies or bootstrap pins, run
+directly. After editing dependencies or the launcher, run
 `./buck2 mod resolve` and `./buck2 mod check`. Use the build's configuration
-overrides for verification. Verify `./buck2 cpp --help` after changing
-providers. The group follows the root alias for `cpp_devtools`. The
-toolchain independently supplies `cpp explain` through `cxx_rules`.
+overrides for verification. Verify `./buck2 bxl compdb -- --help` after changing
+providers. The root selects the BXL entries from `cpp_devtools`. The
+toolchain independently supplies `bxl explain` through `cxx_rules`.
 Test [external consumption](deps.md#consume-a-module-library-from-another-repository)
 from another workspace when a library exposes public targets.
 
@@ -54,7 +54,7 @@ module scanning and the standard library module sources.
 Register `cpp_toolchains()` in `buck/toolchains/BUCK` using
 `@toolchains//:workspace.bzl`. Keep `buck/config/BUCK` and the root
 `PACKAGE` consistent with that registration. Check configured inputs
-with `./buck2 cpp explain --target root//app:app`.
+with `./buck2 bxl explain -- --target root//app:app`.
 A library built as a dependency consumes the root's toolchains.
 
 ## Remote execution

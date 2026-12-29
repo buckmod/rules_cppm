@@ -5,4 +5,3 @@
 /.tools/
 __pycache__/
 *.pyc
-/.buck2-commands/

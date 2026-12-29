@@ -305,6 +305,7 @@ Every `cpp_scan`, `check` and `cpp_compile` action runs through `ModuleTools.dep
 | Test | Command | What it verifies |
 | --- | --- | --- |
 | Manifest unit tests | `python3 -m unittest discover -s tests` | `stdlib.py` manifest version checks, `local-arguments.system-include-directories`, duplicate/missing entries. |
+| Upstream launcher setup | `cp tests/upstream.buckconfig .buckconfig.local` | Use a clean test checkout. The upstream launcher only bundles Prelude. |
 | Clang smoke consumer | `./tests/buck2 run //tests:consumer -c smoke.prefix=/opt/llvm` | Minimal Prelude `cxx_library` + `cxx_module` (interface & implementation partitions + `import std;`) + `cxx_module_binary` using Clang + libc++. |
 | GCC smoke consumer | `./tests/buck2 run //tests:consumer -c smoke.compiler=gcc` | Same consumer graph compiled with GCC and `libstdc++.modules.json`. |
 | Demand-driven imports | `python3 tests/demand.py -c smoke.prefix=/opt/llvm` or `python3 tests/demand.py -c smoke.compiler=gcc` | Verifies skipped generators, changes to imports, forwarding, visibility, duplicate owners, BXL queries, multi-module archives and static, PIC and shared links. |

@@ -11,8 +11,12 @@ The repository's [DotSlash launcher](../tests/buck2) pins the Linux x86-64
 test binary. The [workspace configuration](../.buckconfig) selects its
 bundled Prelude. A consumer supplies both pieces independently of the
 `rules_cppm` release. Buckmod consumers use a project launcher with
-HTTP archive cells and scoped mappings. Check the [starter launcher](https://github.com/buckmod/buck2-cpp-starter/blob/v0.3.0/buck2)
+bundled Buckmod, HTTP archive cells and scoped mappings. Check the [starter launcher](https://github.com/buckmod/buck2-cpp-starter/blob/main/buck2)
 separately from the repository smoke tests.
+
+Use a fresh checkout for upstream builds and copy `tests/upstream.buckconfig`
+to `.buckconfig.local`. The upstream binary only ships Prelude. Keep that
+override out of workspaces that exercise Buckmod.
 
 1. Run `./tests/buck2 --version` before changing the pin. Record the Git
    revision printed by the executable. Save the result of the local checks
@@ -126,7 +130,7 @@ when results differ.
 
 The [compatibility workflow](../.github/workflows/compat.yml) runs both
 compiler families on Fedora. To verify the working tree with Buckmod,
-use sibling checkouts of `buck2-cpp-starter` at `v0.3.0`, `buckmod`,
+use sibling checkouts of `buck2-cpp-starter`, `buckmod`,
 `rules_cpp_toolchain` and `cpp_devtools`. Set `BUCK2` to the absolute path of the candidate
 launcher with HTTP archive cells and scoped cell mappings.
 
