@@ -20,8 +20,8 @@ cd demo
 The root pins `rules_cppm` in `deps`, registers `rules_cpp_toolchain` once
 and selects `cpp_devtools` in `dev_deps`. The default uses Git commits
 and the installed Clang. For GCC 16, pass `-c rules_cppm.compiler=gcc` on
-Linux. Exact package versions in the [snapshot example](https://github.com/buckmod/buckmod/blob/main/examples/registry/MODULE.bzl)
-require a [registry](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry) or a matching source supplied by the root.
+Linux. Exact package versions in the [registry example](https://github.com/buckmod/buckmod/blob/main/examples/registry/MODULE.bzl)
+use [imported release records](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry) or a matching source supplied by the root.
 
 A locked checkout builds directly. After changing dependencies run
 `./buck2 mod resolve` and commit the updated lock with `MODULE.bzl`.

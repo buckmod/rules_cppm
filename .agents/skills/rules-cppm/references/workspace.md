@@ -21,18 +21,16 @@ Copier derives the Buckmod name from the directory. Override it with
 For updates between template tags, review the new revision, run
 `uvx copier update --trust` in a clean checkout and inspect the diff.
 
-To [attach a registry](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry)
-to an existing project, run `python3 -m tools.bootstrap ../demo --registry URL`
-from a sibling Buckmod checkout. Commit `.buckconfig.d/registry` and the
-updated configuration. Keep Git pins or change selected dependencies to
-exact versions. Use `--update` alone to refresh the saved registry,
-`--snapshot SHA256` to pin a snapshot or `--resolver-commit SHA` to
-change the resolver independently.
+To [use published versions](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry),
+select a resolver supporting format 5 and edit the exact versions in
+`MODULE.bzl`. From a sibling Buckmod checkout, run
+`python3 -m tools.bootstrap ../demo --registry URL`. Commit the declaration,
+resolver pin and lock. Subsequent checks replay exact records in the lock.
+Repeat the import when adding releases that the lock does not contain.
 
 The root owns `PACKAGE`, `buck/config`, `buck/toolchains` and `[command_groups]`.
 It imports `rules_cppm`, registers `rules_cpp_toolchain` and requests
-`cpp_devtools` through `dev_deps`. Keep the root `BUCK` file and execution
-platform registration for lock verification. Build a locked checkout
+`cpp_devtools` through `dev_deps`. Build a locked checkout
 directly. After editing dependencies or bootstrap pins, run
 `./buck2 mod resolve` and `./buck2 mod check`. Use the build's configuration
 overrides for verification. Verify `./buck2 cpp --help` after changing
