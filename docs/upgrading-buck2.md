@@ -132,7 +132,9 @@ The [compatibility workflow](../.github/workflows/compat.yml) runs both
 compiler families on Fedora. To verify the working tree with Buckmod,
 use sibling checkouts of `buck2-cpp-starter`, `buckmod`,
 `rules_cpp_toolchain` and `cpp_devtools`. Set `BUCK2` to the absolute path of the candidate
-launcher with HTTP archive cells and scoped cell mappings.
+Buck2 executable with bundled Buckmod, HTTP archive cells and scoped
+cell mappings. Verify `"$BUCK2" mod --help` and use a separate checkout
+from the stock Prelude tests.
 
 ```sh
 (cd ../buckmod && BUCKMOD_SOURCES=.. python3 tests/test_cpp.py CppWorkspace.test_consumer)
@@ -149,7 +151,8 @@ and pinned commits.
 
 ```sh
 (cd ../buckmod && BUCKMOD_SOURCES=.. BUCKMOD_MTEST=/path/to/mtest python3 tests/test_cpp.py)
-(cd ../buckmod && BUCKMOD_TEST_GCC=1 python3 -m unittest discover -s registry/tests)
+(cd ../buckmod && cargo build --locked --manifest-path cli/Cargo.toml &&
+  BUCKMOD_TEST_GCC=1 python3 -m unittest discover -s registry/tests)
 ```
 
 Verify that the source-only database omits scan-generated mappings and

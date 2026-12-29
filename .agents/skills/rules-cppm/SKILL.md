@@ -22,17 +22,19 @@ The default pins Git cells. Check `MODULE.bzl` and the committed
 `.buckconfig.d/modules.lock`. The root registers `rules_cpp_toolchain`,
 declares `rules_cppm` and may opt into `cpp_devtools` for BXL commands.
 Build a locked checkout directly with the project launcher. Regenerate
-the lock after changing the manifest or bootstrap pins. Run
-`./buck2 mod check` with the same configuration to
-verify the committed file and the effective cell mappings.
+the lock with `./buck2 mod resolve` after changing Git pins or the launcher.
+Import missing registry records with `buckmod sync`. Use `./buck2 mod check`
+to verify the committed file and effective mappings before building in CI.
+Inspect `./buck2 mod explain rules_cppm` for rule selection and
+`./buck2 bxl explain -- --target root//app:app` for compiler settings.
 
 Prefer Prelude's `cxx_library`, `cxx_binary`, and `prebuilt_cxx_library` for ordinary C++.
 Use `cxx_module` for a library. Keep each module's partitions with its primary.
-With rules_cppm v0.8.0 or newer, use `modules = ["net", "net.http"]`
+Use `modules = ["net", "net.http"]`
 for primary names that share a library and scan plan. Omit `module` when
-setting `modules`. To upgrade a vendored snapshot, replace the entire
-`buck/rules_cppm` cell from the release's repository root. Verify both
-a single object build and the final link. A source scan can skip unused
+setting `modules`. When upgrading the rules, keep the same
+`buckmod/rules_cppm` identity across the project and its libraries.
+Verify both a single object build and the final link. A source scan can skip unused
 dependency indexes while the link still needs their libraries. Specify `srcs` and declare
 private headers in `headers`. Both lists can use project-defined `glob()` patterns. Use
 `cxx_module_binary` for executables that import modules. Pair cross-target `export import`
@@ -75,7 +77,7 @@ when reproducing a build. Inspect `./buck2 log what-ran` immediately afterward.
 ## Build, run, and test
 
 For quick Clang feedback, use `./buck2 build '//app:app[check]'` or
-`./buck2 build '//app:app[check][main.cc]'` with rules_cppm v0.7.0 or newer. The check uses the configured flags and imported BMIs. Run a full
+`./buck2 build '//app:app[check][main.cc]'`. The check uses the configured flags and imported BMIs. Run a full
 build to verify linking. To check dependency sources too, use
 `./buck2 bxl syntax -- --target root//app:app --deps true`.
 
@@ -121,14 +123,16 @@ editor files and diagnostics. These commands return paths to Buck2 outputs.
 
 When upgrading Buck2, follow the
 [Prelude upgrade guide](https://github.com/buckmod/rules_cppm/blob/main/docs/upgrading-buck2.md).
-Check the locked or vendored version first. For scanning,
+Check the launcher and selected rule revision first. For scanning,
 import visibility, and BMI scheduling, consult the
 [rules_cppm architecture](https://github.com/buckmod/rules_cppm/blob/main/docs/architecture.md).
 If a project would still need a feature without named modules, look first at Prelude and
 project configuration. For workspace presets see `rules_cpp_toolchain/config`.
-For command behavior see `cpp_devtools`. The project template lives in
-`buck2-cpp-starter`. Buckmod owns dependency resolution and registry tools.
-The official registry holds package and SDK records.
+The `buck2-cpp-starter` template declares BXL aliases. Check the provider
+in `.buckconfig` before changing a command. Consult `cpp_devtools` for
+source checks and editor queries, `rules_cpp_toolchain` for runtime
+selection and Buckmod for dependency changes. Check the selected catalog
+for the required SDK records or supply explicit releases.
 
 - Read [workspace configuration](references/workspace.md) when creating or integrating a
   project, declaring `cxx_module`, `cxx_module_binary`, or native Prelude targets, or

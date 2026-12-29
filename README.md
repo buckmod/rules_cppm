@@ -5,7 +5,7 @@ Buck2 rules for C++20/23/26 named modules on Linux with **Clang** or **GCC** and
 ## Use Buckmod
 
 Create a project from the [standalone C++ starter](https://github.com/buckmod/buck2-cpp-starter/tree/main).
-Install Git, uv, DotSlash and a local C++ toolchain. Review the template
+Install Git, uv, DotSlash, Python 3.11+ and a local C++ toolchain. Review the template
 before granting `--trust`. Copier runs Buck2 to resolve dependencies and verify
 the lock. The root configuration defines BXL aliases.
 
@@ -23,8 +23,12 @@ and the installed Clang. For GCC 16, pass `-c rules_cppm.compiler=gcc` on
 Linux. Exact package versions in the [registry example](https://github.com/buckmod/buckmod/blob/main/examples/registry/MODULE.bzl)
 use [imported release records](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry) or a matching source supplied by the root.
 
-A locked checkout builds directly. After changing dependencies run
-`./buck2 mod resolve` and commit the updated lock with `MODULE.bzl`.
+A locked checkout builds directly. The starter's `./buck2` bundles the
+resolver and Prelude. Inspect `./buck2 mod explain rules_cppm` for the
+selected rule source and `./buck2 bxl explain -- --target root//app:app`
+for the compiler and runtime. After editing Git pins run `./buck2 mod resolve`.
+Use `buckmod sync` to import missing registry records. Check the result
+and commit `.buckconfig.d/modules.lock` with `MODULE.bzl`.
 For a reusable library, declare `platform = ["prelude", "toolchains"]`
 alongside its direct dependencies. See [consuming a library](.agents/skills/rules-cppm/references/deps.md#consume-a-module-library-from-another-repository).
 
@@ -38,7 +42,9 @@ alongside its direct dependencies. See [consuming a library](.agents/skills/rule
 The last three commands use Clang. Syntax checks report failed targets.
 The combined formatting and lint query returns report paths. Read each
 report's `data.status` and `data.message` before treating the check as clean.
-The project owns test targets, execution platforms and remote cache policy.
+For CI use `./buck2 bxl ci -- --target root//app:app --deps true` to fail
+on syntax errors or findings. The project owns test targets, execution
+platforms and remote cache policy.
 
 ## Add to an existing Buck2 workspace
 

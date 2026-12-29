@@ -18,8 +18,8 @@ For `compdb`, `prepare` and `impact`, read the JSON `path` relative to
 the workspace. The combined Clang check returns a report path per
 target. Inspect each report's `data.status` and `data.message` even when
 the command succeeds. The `fmt` and `lint` queries only generate reports.
-After changing Clang configuration files, pass a new `--refresh` value
-to refresh cached checks. Syntax checking returns a list of failed targets.
+The checks track ancestor configuration files in the workspace.
+Pass a new `--refresh` value after changing external settings or system tools. Syntax checking returns a list of failed targets.
 
 In CI, use `./buck2 bxl ci -- --target root//app:app --deps true`
 for a nonzero exit on compilation failures, tool errors or findings.
@@ -112,4 +112,6 @@ python3 -m unittest discover -s tests
 With sibling checkouts of `buck2-cpp-starter`, `rules_cpp_toolchain`,
 `cpp_devtools` and `buckmod`, also run
 `(cd ../buckmod && BUCKMOD_SOURCES=.. python3 tests/test_cpp.py CppWorkspace.test_consumer)`
-to exercise the working trees. Use Buckmod’s `registry/tests` with the official data checkout for pinned revisions.
+to exercise the working trees. In Buckmod, build the Rust CLI with
+`cargo build --locked --manifest-path cli/Cargo.toml` and run
+`python3 -m unittest discover -s registry/tests` for the pinned fixtures.

@@ -171,18 +171,23 @@ Additional Prelude subtargets:
 
 ### Clang syntax and semantic checks
 
+Use the [upstream test configuration](../README.md#verification--testing)
+in a clean checkout of this repository.
+
 ```sh
-./buck2 build '//tests:consumer[check]' '//tests:math[check]'
-./buck2 build '//tests:math[check][square.cc]'
+./tests/buck2 build '//tests:consumer[check]' '//tests:math[check]'
+./tests/buck2 build '//tests:math[check][square.cc]'
 ```
 
 Clang runs `-fsyntax-only` with the target's compile flags and scanned
 imports. Buck2 builds imported BMIs on demand. A project BMI can also
 produce its provider's object in the same action. Checks skip final linking,
 so run a full build to verify symbol resolution. A target check covers its
-own units. Select dependency targets explicitly or use
-`./buck2 bxl cpp_devtools//syntax.bxl:check -- --target root//tests:consumer --deps true`
-in a workspace with `cpp_devtools` registered. Inspect the returned list of failed targets.
+own units. In the [C++ starter](https://github.com/buckmod/buck2-cpp-starter),
+run `./buck2 bxl syntax -- --target root//app:app --deps true` to include
+dependencies. The `cpp_devtools` query returns a list of failed targets.
+Use `./buck2 bxl ci -- --target root//app:app --deps true` to enforce
+syntax, formatting and lint checks in CI.
 
 ### `[plan]` (`graph.json`) format
 

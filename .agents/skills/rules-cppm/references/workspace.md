@@ -3,7 +3,7 @@
 ## Buckmod workspaces
 
 Use the [standalone starter](https://github.com/buckmod/buck2-cpp-starter/tree/main)
-with Git, uv, DotSlash and a C++ toolchain. Select a new directory outside
+with Git, uv, DotSlash, Python 3.11+ and a C++ toolchain. Select a new directory outside
 other Buck2 workspaces. Review the template before using `--trust` to run
 its setup commands.
 
@@ -22,15 +22,17 @@ For updates between template tags, review the new revision, run
 `uvx copier update --trust` in a clean checkout and inspect the diff.
 
 To [use published versions](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry),
-edit the exact versions in `MODULE.bzl`. Run `buckmod sync --registry URL`
-from the project root with the [Rust CLI](https://github.com/buckmod/buckmod/blob/main/docs/cli.md). Commit the declaration
-and lock. Subsequent checks replay exact records in the lock.
+edit the selectors in `MODULE.bzl` or the shared `versions.json` it loads.
+Run `buckmod sync` from the project root with the
+[Rust CLI](https://github.com/buckmod/buckmod/blob/main/docs/cli.md).
+Use `--registry URL` for a custom catalog. Commit the declaration,
+any version file and the lock. Subsequent checks replay exact records in the lock.
 Repeat the import when adding releases that the lock does not contain.
 
 The root owns `PACKAGE`, `buck/config`, `buck/toolchains` and `[bxl_aliases]`.
 It imports `rules_cppm`, registers `rules_cpp_toolchain` and requests
 `cpp_devtools` through `dev_deps`. Build a locked checkout
-directly. After editing dependencies or the launcher, run
+directly. After editing Git pins or the launcher, run
 `./buck2 mod resolve` and `./buck2 mod check`. Use the build's configuration
 overrides for verification. Verify `./buck2 bxl compdb -- --help` after changing
 providers. The root selects the BXL entries from `cpp_devtools`. The
@@ -90,7 +92,7 @@ that returns a failure status on a wrong result can serve as the `test`
 of a Prelude `sh_test`. The starter uses this pattern for `//app:smoke`.
 Use `cxx_test` for a native test runner.
 
-For inline tests, see `tests/fixtures/inline/library.bzl` in Buckmod.
+For inline tests, see the [Buckmod example](https://github.com/buckmod/buckmod/blob/main/tests/fixtures/inline/library.bzl).
 The library macro checks `get_cell_name() == get_root_cell_name()`
 before constructing test labels. Top-level `load` statements run before
 that check, so keep development-only cells out of them. In Debug the

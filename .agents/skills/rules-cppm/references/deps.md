@@ -76,11 +76,13 @@ load `checkout` and use `overrides = {"acme/calc": checkout("vendor/calc")}`. Re
 after changing either selection.
 
 - If two libraries import fmt, select one provider for the graph. Each
-  library must declare its own direct edge. Use the caller's `rename`
-  mapping for a different local spelling of the same dependency.
+  library must declare its own direct edge. Choose a local alias as the
+  dictionary key, for example `deps = {"format": "acme/fmt@1.0.0"}`.
+  For a Git source pass `package = "acme/fmt"` to `git(...)`.
 - For `duplicate provider of fmt`, trace the actual labels on both paths. Independent
   cells at the same commit still produce two targets. Inspect configured dependencies with
-  `./buck2 cquery 'filter("^fmt//", deps(//app:app))' -m release` and compare
+  `./buck2 cquery 'deps(//app:app)' -m release`. Check canonical cell names
+  with `./buck2 mod explain fmt` using the root's alias. Compare
   `-fmodule-file=fmt=...` for both importers in
   [Prelude's recursive compilation database](tools.md#bxl-and-editors).
 - Choose one provider per module name across the program. An ordinary `cxx_library` can
