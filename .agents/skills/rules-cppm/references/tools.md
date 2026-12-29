@@ -107,7 +107,7 @@ python3 -m unittest discover -s tests
 ./tests/buck2 run //tests:consumer -c smoke.compiler=gcc
 ```
 
-With sibling checkouts of `buck2-cpp-starter` at `v0.2.0`, `rules_cpp_toolchain`,
+With sibling checkouts of `buck2-cpp-starter` at `v0.3.0`, `rules_cpp_toolchain`,
 `cpp_devtools` and `buckmod`, also run
 `(cd ../buckmod && BUCKMOD_SOURCES=.. python3 tests/test_cpp.py CppWorkspace.test_consumer)`
 to exercise the working trees. Use Buckmod’s `registry/tests` with the official data checkout for pinned revisions.

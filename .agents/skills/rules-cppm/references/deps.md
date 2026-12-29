@@ -70,7 +70,7 @@ whether they declare every cell used by their Starlark files.
 
 For local edits, load `local` from `@buckmod//:defs.bzl`. Put the checkout
 under the root and use `overrides = {"calc": local("vendor/calc")}`
-to read its own manifest. Use `local_paths` for a registry package when
+to read its committed lock. Regenerate it in the library after changing the manifest. Use `local_paths` for a registry package when
 the registry should still supply its dependency edges. Resolve and check
 after changing either selection.
 

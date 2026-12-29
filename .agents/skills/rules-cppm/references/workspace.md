@@ -2,7 +2,7 @@
 
 ## Buckmod workspaces
 
-Use the [standalone starter](https://github.com/buckmod/buck2-cpp-starter/tree/v0.2.0)
+Use the [standalone starter](https://github.com/buckmod/buck2-cpp-starter/tree/v0.3.0)
 with Git, uv, DotSlash and a C++ toolchain. Select a new directory outside
 other Buck2 workspaces. Review the template before using `--trust` to run
 its setup commands.
@@ -17,7 +17,7 @@ cd demo
 
 Copier derives the Buckmod name from the directory. Override it with
 `--data project_name=calc`. Keep the launcher, `.copier-answers.yml`,
-`MODULE.bzl` and all three files under `.buckconfig.d/` in Git.
+`MODULE.bzl` and the resolver pin and lock under `.buckconfig.d/` in Git.
 For updates between template tags, review the new revision, run
 `uvx copier update --trust` in a clean checkout and inspect the diff.
 
