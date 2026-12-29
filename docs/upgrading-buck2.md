@@ -11,7 +11,7 @@ The repository's [DotSlash launcher](../tests/buck2) pins the Linux x86-64
 test binary. The [workspace configuration](../.buckconfig) selects its
 bundled Prelude. A consumer supplies both pieces independently of the
 `rules_cppm` release. Buckmod consumers use a project launcher with
-bundled Buckmod, HTTP archive cells and scoped mappings. Check the [starter launcher](https://github.com/buckmod/buck2-cpp-starter/blob/main/buck2)
+bundled Buckmod, HTTP archive cells and scoped mappings. Check the [starter launcher](https://github.com/buckmod/buck2-cpp-starter/blob/v0.4.0/buck2)
 separately from the repository smoke tests.
 
 Use a fresh checkout for upstream builds and copy `tests/upstream.buckconfig`
