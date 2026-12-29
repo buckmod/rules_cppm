@@ -2,7 +2,7 @@
 
 ## Buckmod workspaces
 
-Use the [standalone starter](https://github.com/buckmod/buck2-cpp-starter/tree/v0.4.0)
+Use the [standalone starter](https://github.com/buckmod/buck2-cpp-starter/tree/main)
 with Git, uv, DotSlash and a C++ toolchain. Select a new directory outside
 other Buck2 workspaces. Review the template before using `--trust` to run
 its setup commands.
@@ -22,8 +22,8 @@ For updates between template tags, review the new revision, run
 `uvx copier update --trust` in a clean checkout and inspect the diff.
 
 To [use published versions](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry),
-edit the exact versions in `MODULE.bzl`. From a sibling Buckmod checkout, run
-`python3 -m tools.bootstrap ../demo --registry URL`. Commit the declaration
+edit the exact versions in `MODULE.bzl`. Run `buckmod sync --registry URL`
+from the project root with the [Rust CLI](https://github.com/buckmod/buckmod/blob/main/docs/cli.md). Commit the declaration
 and lock. Subsequent checks replay exact records in the lock.
 Repeat the import when adding releases that the lock does not contain.
 

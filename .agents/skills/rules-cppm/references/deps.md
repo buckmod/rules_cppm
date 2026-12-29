@@ -63,15 +63,16 @@ appropriate `visibility` and guard development targets with
 
 In the consuming project's `MODULE.bzl`, add a `git(...)` entry under
 `calc` in `deps`. Pin the full commit and use the same `rules_cppm`
-source as the library. Run `./buck2 mod resolve` and `./buck2 mod check`.
+source and `package = "buckmod/rules_cppm"` identity as the library.
+Keep aliases on the left of the dependency dictionary. Run `./buck2 mod resolve` and `./buck2 mod check`.
 Build a real importer using `deps = ["calc//math:math"]` and `import math;`.
 The lock check verifies mappings. Only loading the library's packages tests
 whether they declare every cell used by their Starlark files.
 
 For local edits, load `local` from `@buckmod//:defs.bzl`. Put the checkout
 under the root and use `overrides = {"calc": local("vendor/calc")}`
-to read its committed lock. Regenerate it in the library after changing the manifest. Use `local_paths` for a registry package when
-the registry should still supply its dependency edges. Resolve and check
+to read its committed lock. Regenerate it in the library after changing the manifest. For registry metadata with edited files,
+load `checkout` and use `overrides = {"acme/calc": checkout("vendor/calc")}`. Resolve and check
 after changing either selection.
 
 - If two libraries import fmt, select one provider for the graph. Each

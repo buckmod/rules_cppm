@@ -4,7 +4,7 @@ Buck2 rules for C++20/23/26 named modules on Linux with **Clang** or **GCC** and
 
 ## Use Buckmod
 
-Create a project from the [standalone C++ starter](https://github.com/buckmod/buck2-cpp-starter/tree/v0.4.0).
+Create a project from the [standalone C++ starter](https://github.com/buckmod/buck2-cpp-starter/tree/main).
 Install Git, uv, DotSlash and a local C++ toolchain. Review the template
 before granting `--trust`. Copier runs Buck2 to resolve dependencies and verify
 the lock. The root configuration defines BXL aliases.
