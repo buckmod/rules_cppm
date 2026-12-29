@@ -1,3 +1,0 @@
-# The upstream CLI only bundles Prelude. Smoke tests use the local rule sources.
-[external_cells]
-buckmod = disabled

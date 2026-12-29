@@ -1,6 +1,5 @@
 [cells]
 root = .
-buckmod = .buckmod/buckmod
 prelude = prelude
 toolchains = tests/toolchains
 none = none
@@ -14,7 +13,6 @@ fbsource = none
 buck = none
 
 [external_cells]
-buckmod = bundled
 prelude = bundled
 
 [build]
@@ -24,8 +22,3 @@ execution_platforms = prelude//platforms:default
 target_platform_detector_spec = target:root//...->prelude//platforms:default \
   target:prelude//...->prelude//platforms:default \
   target:toolchains//...->prelude//platforms:default
-
-[cell_mappings]
-buckmod = root
-prelude = toolchains,config=prelude,ovr_config=prelude,fbcode=none,fbcode_macros=none,fbsource=none,buck=none
-toolchains = root,prelude,rules_cppm=root

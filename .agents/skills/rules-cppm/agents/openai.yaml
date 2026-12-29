@@ -1,4 +1,4 @@
 interface:
-  display_name: "rules_cppm and Buck2"
-  short_description: "Build, test, and diagnose C++ modules with Buck2"
-  default_prompt: "Use $rules-cppm to check the Buck2 configuration, build affected C++ targets, and run their tests."
+  display_name: "C++ modules on upstream Buck2"
+  short_description: "Configure and verify the standalone rules_cppm cell"
+  default_prompt: "Use $rules-cppm to check the upstream Buck2 toolchains and build a C++ module consumer."

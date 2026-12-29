@@ -10,13 +10,7 @@ and incremental behavior alongside the API signatures.
 The repository's [DotSlash launcher](../tests/buck2) pins the Linux x86-64
 test binary. The [workspace configuration](../.buckconfig) selects its
 bundled Prelude. A consumer supplies both pieces independently of the
-`rules_cppm` release. Buckmod consumers use a project launcher with
-bundled Buckmod, HTTP archive cells and scoped mappings. Check the [starter launcher](https://github.com/buckmod/buck2-cpp-starter/blob/main/buck2)
-separately from the repository smoke tests.
-
-Use a fresh checkout for upstream builds and copy `tests/upstream.buckconfig`
-to `.buckconfig.local`. The upstream binary only ships Prelude. Keep that
-override out of workspaces that exercise Buckmod.
+`rules_cppm` release.
 
 1. Run `./tests/buck2 --version` before changing the pin. Record the Git
    revision printed by the executable. Save the result of the local checks
@@ -33,7 +27,7 @@ override out of workspaces that exercise Buckmod.
 upstream="$HOME/project/buck2"
 git -C "$upstream" diff --stat "$OLD" "$NEW" -- prelude app/buck2_dynamic_actions app/buck2_bxl
 git -C "$upstream" diff "$OLD" "$NEW" -- prelude/cxx prelude/linking prelude/prelude_rule.bzl
-rg -n '@prelude//|dynamic_output_new|dynattrs\.' rules
+rg -n '@prelude//|dynamic_output_new|dynattrs\.' --glob '*.bzl'
 ```
 
 For a Prelude-only comparison, copy the workspace outside any enclosing
@@ -128,48 +122,8 @@ when results differ.
 
 ## Check the consuming workspace
 
-The [compatibility workflow](../.github/workflows/compat.yml) runs both
-compiler families on Fedora. To verify the working tree with Buckmod,
-use sibling checkouts of `buck2-cpp-starter`, `buckmod`,
-`rules_cpp_toolchain` and `cpp_devtools`. Set `BUCK2` to the absolute path of the candidate
-Buck2 executable with bundled Buckmod, HTTP archive cells and scoped
-cell mappings. Verify `"$BUCK2" mod --help` and use a separate checkout
-from the stock Prelude tests.
-
-```sh
-(cd ../buckmod && BUCKMOD_SOURCES=.. python3 tests/test_cpp.py CppWorkspace.test_consumer)
-```
-
-This test builds the library with GCC, imports it from a Clang application
-and checks the commands that the developer tools receive. Buckmod's registry tests verify the package revisions pinned in
-`registry/tests/fixtures`.
-
-For a workspace using mtest, set `BUCKMOD_MTEST` to the independent
-mtest checkout and run both consumer tests. Keep the candidate `BUCK2`
-override for working-tree tests. The registry suite uses the project launcher
-and pinned commits.
-
-```sh
-(cd ../buckmod && BUCKMOD_SOURCES=.. BUCKMOD_MTEST=/path/to/mtest python3 tests/test_cpp.py)
-(cd ../buckmod && cargo build --locked --manifest-path cli/Cargo.toml &&
-  BUCKMOD_TEST_GCC=1 python3 -m unittest discover -s registry/tests)
-```
-
-Verify that the source-only database omits scan-generated mappings and
-that the full database includes the configured importers. Inspect
-`cpp_devtools//ide.bxl:prepare` for one translation unit and
-`cpp_devtools//syntax.bxl:check` for Clang diagnostics. Verify the
-platform-specific toolchains for any launcher entries that change.
-
-When investigating a failure, keep the compiler fixed and compare a plain
-Prelude target with a module consumer using the same link style. For a
-shared link, inspect the loader search paths of each shared object as well
-as the executable. For a missed rebuild, compare the scanner's imports,
-the `[plan]` input map and the depfile. For an editor-only failure, check
-the [provider contract](reference.md#5-providers-and-bxl-interfaces) and
-the consuming BXL script against the candidate.
-
-Keep the launcher and any required rule changes together. If an API
-change requires a new minimum Buck2 version, document the compatible
-pair for consumers and coordinate the project launcher pin before recommending
-the new rule release.
+Run the demand test with both compilers. It places the rules in a separate
+cell, registers the consumer's compiler and exercises cross-target imports
+and links. Build an actual downstream application with the candidate launcher
+before updating its pin. Verify that each module and BXL query loads the
+same provider definitions from the rules cell.

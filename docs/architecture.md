@@ -16,9 +16,9 @@ and the linker selected an implementation built with different macros.
 Would a project still need this feature if it used no named modules?
 If so, start with Prelude or the project's own configuration. For example,
 a library can use mtest in implementation partitions and a separate
-importer for public API tests. In Buckmod, development dependencies
-belong to the root. Guard their labels before declaring rules in a
-library that also builds as a dependency. The planner sees the resulting
+importer for public API tests. Keep development targets in the
+project and ensure their dependencies are visible when importing a library.
+The planner sees the resulting
 compiler flags and dependencies.
 
 Keep the decisions that depend on discovered imports in the rule cell.
@@ -36,14 +36,12 @@ decides which compiler outputs to request.
 | Which units provide modules, which imports are allowed and which BMIs each compiler action needs | [Module rules](../) using compiler scans and declared dependencies |
 | Whether a particular BMI is readable, and which declarations an import makes visible | The C++ compiler |
 | How to check a translation unit | Module rules bind scanned imports to the Clang action. Prelude collects the diagnostics under `[check]`. |
-| How to check coding style, run lint or explain rebuilds | The optional `cpp_devtools` BXL queries and the project's Clang configuration |
+| How to check coding style, run lint or explain rebuilds | Project BXL queries and Clang configuration |
 | How to expose externally built headers and libraries | Project-owned Prelude targets |
 
-In the Buckmod example, `rules_cpp_toolchain` registers the compiler and
-module tools. A workspace with its
-own platforms can register module tools
-alongside its existing Clang toolchain. It should be able to update the rule
-cell while keeping its own configuration. A preset name, a preferred
+Register the module tools alongside the project's C++ toolchain.
+The rule cell can then be updated independently of project configuration.
+A preset name, a preferred
 sanitizer or a formatting policy therefore belongs in the project.
 
 ## Configure a producer independently of its consumers
@@ -247,9 +245,8 @@ configuration and give each object a single owner.
 
 The project chooses a local LLVM installation or a directory
 artifact. Prelude supplies the C++
-compiler and linker. Module scans use the scanner from `ModuleTools`. The optional
-`cpp_devtools` cell locates clang-format and clang-tidy under the same installation
-root. When Buck2 supplies LLVM, the directory artifact is an input to each
+compiler and linker. Module scans use the scanner from `ModuleTools`. Use the same
+installation for editor tools and Clang checks. When Buck2 supplies LLVM, the directory artifact is an input to each
 action that uses it. Host headers and runtimes still affect compatibility.
 
 ## How to evaluate a change

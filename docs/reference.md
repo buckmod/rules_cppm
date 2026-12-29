@@ -183,11 +183,7 @@ Clang runs `-fsyntax-only` with the target's compile flags and scanned
 imports. Buck2 builds imported BMIs on demand. A project BMI can also
 produce its provider's object in the same action. Checks skip final linking,
 so run a full build to verify symbol resolution. A target check covers its
-own units. In the [C++ starter](https://github.com/buckmod/buck2-cpp-starter),
-run `./buck2 bxl syntax -- --target root//app:app --deps true` to include
-dependencies. The `cpp_devtools` query returns a list of failed targets.
-Use `./buck2 bxl ci -- --target root//app:app --deps true` to enforce
-syntax, formatting and lint checks in CI.
+own units. Request the check subtarget on each dependency to check its implementation too.
 
 ### `[plan]` (`graph.json`) format
 
@@ -228,8 +224,8 @@ Defined in [`providers.bzl`](../providers.bzl) and [`artifacts.bzl`](../artifact
 | `ModuleObjectsInfo` | `cxx_module` | `objects: dict[str, Artifact]` maps each local source short path to its PIC object. Excludes dependency objects. Use Prelude link providers for regular consumers. |
 | `CppModuleInfo` | `cxx_module` | `compiler: str` (`"clang"` \| `"gcc"`), `index: DynamicValue` (resolves to `[ModuleIndex, ModuleCommands]`). Analysis also provides `owners` (all reachable module labels), `visible` (selectable name to dynamic handle) and `slots` (declared BMIs by primary name and short path). Cross-compiler imports fail during analysis. |
 | `ModuleIndex` | Dynamic action or `standard_module` | `primaries: dict[str, CppModule]`, `owners: dict[str, str]`. Publishes visible module names separately from hidden transitive BMI inputs (`CppModule.inputs`). |
-| `ModuleCommands` | Dynamic action | `arguments: dict[str, cmd_args]`. Full compiler command per unit with artifact dependencies and header tags attached (unlike text-only response files). Used by `cpp_devtools` for lint, preparation and full compilation databases. |
-| `ModuleCompilationInfo` | `cxx_module`, `cxx_module_binary` | `source_command: cmd_args`, `commands: DynamicValue`, `headers: list[Artifact]`, `graph: ModuleSources` (tset of `ModuleSourceNode(label, module, modules, sources, deps, exported_deps, plan)`). Used by `cpp_devtools` for source manifests, impact reports, editor queries and checks. |
+| `ModuleCommands` | Dynamic action | `arguments: dict[str, cmd_args]`. Full compiler command per unit with artifact dependencies and header tags attached (unlike text-only response files). Used by BXL integrations for lint, preparation and full compilation databases. |
+| `ModuleCompilationInfo` | `cxx_module`, `cxx_module_binary` | `source_command: cmd_args`, `commands: DynamicValue`, `headers: list[Artifact]`, `graph: ModuleSources` (tset of `ModuleSourceNode(label, module, modules, sources, deps, exported_deps, plan)`). Used by BXL integrations for source manifests, impact reports, editor queries and checks. |
 | `CppModule` *(record)* | `artifacts.bzl` | `owner: str`, `bmi: Artifact`, `inputs: dict[str, Artifact]` (transitive BMIs needed to deserialize `bmi`). |
 
 In a source node, `modules` lists the primary names declared by this target.
@@ -277,7 +273,7 @@ Prelude providers also emitted by [`native.bzl`](../native.bzl):
 Every `cpp_scan`, `check` and `cpp_compile` action runs through `ModuleTools.dep_processor` (`depfile.py`), which rewrites compiler Make depfiles using Prelude's `makefile_to_dep_file.py` and validates every recorded dependency against Buck2's action metadata JSON (`CPP_INPUTS`, version `1`, resolving symlinks from Prelude header trees):
 
 - `depfile.py makefile <raw> <depfile> <command...>` — Used internally by `cpp_scan`, `check` and `cpp_compile`.
-- `depfile.py validate <raw> <depfile>` — Reusable entry point for external BXL checks (such as `cpp_devtools//check.bxl:lint`) that generate their own raw Make depfiles.
+- `depfile.py validate <raw> <depfile>` — Reusable entry point for external BXL checks that generate their own raw Make depfiles.
 - Any undeclared project header fails with `Undeclared C++ input '<path>'. Declare it in headers or a native dependency.`
 
 ### Planner & analysis checks
@@ -310,13 +306,12 @@ Every `cpp_scan`, `check` and `cpp_compile` action runs through `ModuleTools.dep
 | Test | Command | What it verifies |
 | --- | --- | --- |
 | Manifest unit tests | `python3 -m unittest discover -s tests` | `stdlib.py` manifest version checks, `local-arguments.system-include-directories`, duplicate/missing entries. |
-| Upstream launcher setup | `cp tests/upstream.buckconfig .buckconfig.local` | Use a clean test checkout. The upstream launcher only bundles Prelude. |
 | Clang smoke consumer | `./tests/buck2 run //tests:consumer -c smoke.prefix=/opt/llvm` | Minimal Prelude `cxx_library` + `cxx_module` (interface & implementation partitions + `import std;`) + `cxx_module_binary` using Clang + libc++. |
 | GCC smoke consumer | `./tests/buck2 run //tests:consumer -c smoke.compiler=gcc` | Same consumer graph compiled with GCC and `libstdc++.modules.json`. |
 | Demand-driven imports | `python3 tests/demand.py -c smoke.prefix=/opt/llvm` or `python3 tests/demand.py -c smoke.compiler=gcc` | Verifies skipped generators, changes to imports, forwarding, visibility, duplicate owners, BXL queries, multi-module archives and static, PIC and shared links. |
 | Compiler compatibility probes | `python3 tests/compat/probe.py --clang /usr/bin/clang++ [--gcc /usr/bin/g++] [--extended]` | Emits JSONL compatibility records testing mismatched flags (`-fno-exceptions`, `-fno-rtti`, `-fshort-enums`, `-fPIC`, `-march`, ASan field padding, etc.), stale indirect CMIs, and OpenMP across compilers. |
 
-CI workflow [`.github/workflows/compat.yml`](../.github/workflows/compat.yml) runs the unit tests, Clang 18 compat smoke probe, Clang 23.1.8-2 Buck2 consumer (`ubuntu-24.04`), and GCC 16 Buck2 consumer (`fedora:45`).
+The [CI workflow](../.github/workflows/compat.yml) runs the Python tests, a compiler compatibility probe and Clang and GCC consumers.
 
 ## Standard library queries for editors
 
